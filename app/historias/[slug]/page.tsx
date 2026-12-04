@@ -175,7 +175,7 @@ export default async function HistoriaPage({
           </div>
       </section>
 
-      {story.synopsis ? <section className="story-section"><h2>La historia</h2>{paragraphs(story.synopsis)}</section> : null}
+      {story.synopsis ? <section className="story-section"><h2>{story.slug === "a-oscuras" ? "¿De qué trata A oscuras?" : "La historia"}</h2>{paragraphs(story.synopsis)}</section> : null}
 
       <div className="story-columns">
         {story.idealFor ? <section className="story-section"><h2><span className="story-fit-icon" aria-hidden="true">✓</span>Es para ti</h2>{paragraphs(story.idealFor)}</section> : null}
