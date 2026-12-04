@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../../_components/breadcrumbs";
 import { SagaFaqItem } from "../../_components/saga-faq-item";
 import { getAuthors, getSagaBySlug, getSagas, getSeoPages, getStories, type Story } from "@/lib/notion";
-import { getSagaStorySignals } from "@/lib/notion/stories";
+import { getSagaBooks } from "@/lib/notion/stories";
 import { sagaListRecommendations } from "@/lib/saga-list-recommendations";
 import { sagaDescription, websiteOpenGraph } from "@/lib/seo-metadata";
 import { sagaDarkIndex } from "@/lib/saga-dark-index";
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : { title: "Saga no encontrada · Batreads" };
 }
 
-function SagaBook({ story, number, title }: { story: Story | null; number: number; title?: string }) {
+function SagaBook({ story, number, title }: { story: (Pick<Story, "title" | "coverUrl" | "hook" | "subgenres" | "tropes" | "amazonUrl"> & { slug: string | null }) | null; number: number; title?: string }) {
   if (!story) return (
     <article className="saga-book saga-book-pending">
       <div className="saga-book-art saga-book-art-pending" aria-hidden="true">
@@ -52,17 +52,18 @@ function SagaBook({ story, number, title }: { story: Story | null; number: numbe
     </article>
   );
 
+  const href = story.slug ? `/historias/${story.slug}` : null;
+  const cover = story.coverUrl ? <img src={story.coverUrl} alt={`Portada de ${story.title}`} /> : <span>Batreads</span>;
   return (
     <article className="saga-book">
       <div className="saga-book-art">
         <span className="saga-book-number" aria-hidden="true">{number.toString().padStart(2, "0")}</span>
-        <Link className="saga-book-cover" href={`/historias/${story.slug}`} aria-label={`Ver ficha de ${story.title}`}>
-          {story.coverUrl ? <img src={story.coverUrl} alt={`Portada de ${story.title}`} /> : <span>Batreads</span>}
-        </Link>
+        {href ? <Link className="saga-book-cover" href={href} aria-label={`Ver ficha de ${story.title}`}>{cover}</Link>
+          : <span className="saga-book-cover">{cover}</span>}
       </div>
       <div className="saga-book-copy">
         <p className="saga-kicker">Libro {number}</p>
-        <h3><Link href={`/historias/${story.slug}`}>{story.title}</Link></h3>
+        <h3>{href ? <Link href={href}>{story.title}</Link> : story.title}</h3>
         {story.hook ? <p className="saga-book-hook">{story.hook}</p> : null}
         {story.subgenres[0] || story.tropes[0] ? (
           <div className="story-card-taxonomy saga-book-tags">
@@ -71,7 +72,7 @@ function SagaBook({ story, number, title }: { story: Story | null; number: numbe
           </div>
         ) : null}
         <div className="saga-actions">
-          <Link className="saga-button saga-button-primary" href={`/historias/${story.slug}`}>Ver ficha <span aria-hidden="true">→</span></Link>
+          {href ? <Link className="saga-button saga-button-primary" href={href}>Ver ficha <span aria-hidden="true">→</span></Link> : null}
           {story.amazonUrl ? <a className="saga-button" href={story.amazonUrl} target="_blank" rel="noopener noreferrer">Amazon <span aria-hidden="true">↗</span></a> : null}
         </div>
       </div>
@@ -94,21 +95,26 @@ export default async function SagaPage({ params }: PageProps) {
     || sagaAuthors.some((author) => author.sagaIds.includes(entry.id))
     || stories.some((story) => story.sagaId === entry.id && story.authorId !== null && authorIds.has(story.authorId))
   )).slice(0, 3);
-  const signals = await getSagaStorySignals(saga.id);
-  const listRecommendations = sagaListRecommendations(seoPages, signals, saga, authors);
+  const sagaBooks = await getSagaBooks(saga.id);
+  const listRecommendations = sagaListRecommendations(seoPages, sagaBooks, saga, authors);
   const relatedLists = listRecommendations.pages.slice(0, Math.max(0, 3 - relatedSagas.length));
-  const bookSlots = sagaReadingOrder(saga, sagaStories);
+  const publishedSlugs = new Map(sagaStories.map((story) => [story.id, story.slug]));
+  const bookSlots = sagaReadingOrder(saga, sagaBooks.map((book) => ({
+    ...book, slug: publishedSlugs.get(book.id) ?? null,
+  })));
   const isEdgeOfDarkness = saga.slug === "al-filo-de-la-oscuridad-leigh-rivers";
   const firstBook = bookSlots[0]?.story;
   const total = bookSlots.length;
   const hasProgress = total > 0 && sagaStories.length > 0 && sagaStories.length <= total;
-  const covers = sagaStories.filter((story) => story.coverUrl).slice(0, 3);
+  const covers = sagaBooks.filter((book) => book.coverUrl).sort((a, b) =>
+    (a.sagaNumber ?? Infinity) - (b.sagaNumber ?? Infinity) || a.title.localeCompare(b.title, "es")
+  );
   const darkIndex = sagaDarkIndex(sagaStories);
   const readingOrderItems = bookSlots.flatMap(({ story, title, position }) => title ? [{
     "@type": "ListItem",
     position,
     name: title,
-    ...(story ? { url: new URL(`/historias/${story.slug}`, siteUrl).toString() } : {}),
+    ...(story?.slug ? { url: new URL(`/historias/${story.slug}`, siteUrl).toString() } : {}),
   }] : []);
   const readingOrderJsonLd = {
     "@context": "https://schema.org",
@@ -145,11 +151,17 @@ export default async function SagaPage({ params }: PageProps) {
           </div>
         </div>
         <div className="saga-hero-art" aria-label="Portadas de los libros de la saga">
-          {saga.coverUrl ? <img className="saga-main-cover" src={saga.coverUrl} alt={`Portada de ${saga.name}`} /> : covers.length > 0 ? (
-            <div className={`saga-cover-stack saga-cover-stack-${covers.length}`}>
-              {covers.map((story) => <img key={story.id} src={story.coverUrl!} alt={`Portada de ${story.title}`} />)}
+          {covers.length > 0 ? (
+            <div className="saga-cover-gallery">
+              {covers.map((story, index) => index % 4 === 0 && (
+                <div className="saga-cover-row" key={story.id}>
+                  {covers.slice(index, index + 4).map((book, layer) => (
+                    <img key={book.id} src={book.coverUrl!} alt={`Portada de ${book.title}`} style={{ zIndex: 4 - layer }} />
+                  ))}
+                </div>
+              ))}
             </div>
-          ) : <span className="saga-art-monogram" aria-hidden="true">{saga.name.slice(0, 1)}</span>}
+          ) : saga.coverUrl ? <img className="saga-main-cover" src={saga.coverUrl} alt={`Portada de ${saga.name}`} /> : <span className="saga-art-monogram" aria-hidden="true">{saga.name.slice(0, 1)}</span>}
         </div>
       </header>
 
@@ -158,6 +170,27 @@ export default async function SagaPage({ params }: PageProps) {
         {total > 0 ? <div><dt>Libros</dt><dd>{total} {total === 1 ? "libro" : "libros"}{isEdgeOfDarkness ? " + 1 precuela independiente" : ""}</dd></div> : null}
         {saga.standalone ? <div><dt>¿Autoconclusivos?</dt><dd>{saga.standalone}</dd></div> : null}
       </dl>
+
+      {bookSlots.length > 0 ? (
+          <section className="saga-section" id="orden">
+            <div className="saga-section-heading"><div><p className="saga-kicker">Tu ruta por la saga</p><h2>Libros de {saga.name} en orden</h2></div></div>
+            {saga.whyReadInOrder ? <div className="saga-order-explainer">{paragraphs(saga.whyReadInOrder).map((part) => <p key={part}>{part}</p>)}</div> : null}
+            {isEdgeOfDarkness ? <div style={{ overflowX: "auto", marginBottom: "2rem" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+                <caption style={{ textAlign: "left", fontWeight: 600, paddingBottom: "1rem" }}>¿Qué libros forman la trilogía Al filo de la oscuridad?</caption>
+                <thead><tr>{["Orden", "Libro", "Título original", "Papel en la trilogía"].map((heading) => <th scope="col" key={heading} style={{ padding: "0.75rem", borderBottom: "1px solid currentColor" }}>{heading}</th>)}</tr></thead>
+                <tbody>{bookSlots.map(({ story, title, position }) => <tr key={position}>
+                  <td style={{ padding: "0.75rem" }}>{position}</td>
+                  <th scope="row" style={{ padding: "0.75rem" }}>{story?.slug ? <Link href={`/historias/${story.slug}`}>{title}</Link> : title}</th>
+                  <td style={{ padding: "0.75rem" }}>{["Insatiable", "Voracious", "Restitution"][position - 1]}</td>
+                  <td style={{ padding: "0.75rem" }}>{["Inicio de la historia de Stacey y Kade", "Continuación de la historia", "Cierre de la trilogía"][position - 1]}</td>
+                </tr>)}</tbody>
+              </table>
+            </div> : null}
+            {hasProgress ? <div className="saga-progress" aria-label={`${sagaStories.length} de ${total} fichas disponibles en Batreads`}><strong>{sagaStories.length}<span> / {total}</span></strong><span>fichas disponibles en Batreads</span><div className="saga-progress-track"><span style={{ width: `${Math.min(100, sagaStories.length / total * 100)}%` }} /></div></div> : null}
+            <div className="saga-books" id="libros">{bookSlots.map(({ story, title, position }) => <SagaBook key={position} story={story} number={position} title={title ?? undefined} />)}</div>
+          </section>
+      ) : null}
 
       {saga.description || sagaStories.length > 0 ? (
         <div className="saga-section saga-about-grid">
@@ -185,27 +218,6 @@ export default async function SagaPage({ params }: PageProps) {
           </div>
         </section> : null}
         </div>
-      ) : null}
-
-      {bookSlots.length > 0 ? (
-          <section className="saga-section" id="orden">
-            <div className="saga-section-heading"><div><p className="saga-kicker">Tu ruta por la saga</p><h2>Libros de {saga.name} en orden</h2></div></div>
-            {saga.whyReadInOrder ? <div className="saga-order-explainer">{paragraphs(saga.whyReadInOrder).map((part) => <p key={part}>{part}</p>)}</div> : null}
-            {isEdgeOfDarkness ? <div style={{ overflowX: "auto", marginBottom: "2rem" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
-                <caption style={{ textAlign: "left", fontWeight: 600, paddingBottom: "1rem" }}>¿Qué libros forman la trilogía Al filo de la oscuridad?</caption>
-                <thead><tr>{["Orden", "Libro", "Título original", "Papel en la trilogía"].map((heading) => <th scope="col" key={heading} style={{ padding: "0.75rem", borderBottom: "1px solid currentColor" }}>{heading}</th>)}</tr></thead>
-                <tbody>{bookSlots.map(({ story, title, position }) => <tr key={position}>
-                  <td style={{ padding: "0.75rem" }}>{position}</td>
-                  <th scope="row" style={{ padding: "0.75rem" }}>{story ? <Link href={`/historias/${story.slug}`}>{title}</Link> : title}</th>
-                  <td style={{ padding: "0.75rem" }}>{["Insatiable", "Voracious", "Restitution"][position - 1]}</td>
-                  <td style={{ padding: "0.75rem" }}>{["Inicio de la historia de Stacey y Kade", "Continuación de la historia", "Cierre de la trilogía"][position - 1]}</td>
-                </tr>)}</tbody>
-              </table>
-            </div> : null}
-            {hasProgress ? <div className="saga-progress" aria-label={`${sagaStories.length} de ${total} fichas disponibles en Batreads`}><strong>{sagaStories.length}<span> / {total}</span></strong><span>fichas disponibles en Batreads</span><div className="saga-progress-track"><span style={{ width: `${Math.min(100, sagaStories.length / total * 100)}%` }} /></div></div> : null}
-            <div className="saga-books" id="libros">{bookSlots.map(({ story, title, position }) => <SagaBook key={position} story={story} number={position} title={title ?? undefined} />)}</div>
-          </section>
       ) : null}
 
       {isEdgeOfDarkness ? <section className="saga-section" aria-labelledby="precuela-title">

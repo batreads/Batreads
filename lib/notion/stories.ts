@@ -6,8 +6,8 @@ import {
   notionSlugForWebSlug,
 } from "./mapper";
 import { getNotionPageTitle, validSlug } from "./properties";
-import { relationIds, select } from "./properties";
-import type { SagaStorySignal } from "../saga-list-recommendations";
+import { number, relationIds, select, tags, text, url } from "./properties";
+import { imageSource } from "./image-source";
 import { queryPages } from "./query";
 import type { Story } from "./types";
 
@@ -18,12 +18,18 @@ const publicationFilter = {
   ],
 };
 
-// Classification signals only: unpublished stories never expose a public URL.
-export async function getSagaStorySignals(sagaId: string): Promise<SagaStorySignal[]> {
+export async function getSagaBooks(sagaId: string) {
   const pages = await queryPages("HISTORIAS", { property: "Saga", relation: { contains: sagaId } });
   return pages.filter((page) => !page.archived && !page.in_trash && select(page, "Estado ficha") !== "Descartada")
     .map((page) => ({
       id: page.id,
+      title: text(page, "Título"),
+      sagaNumber: number(page, "N.º en saga"),
+      coverUrl: imageSource(url(page, "Portada URL")),
+      hook: text(page, "Hook"),
+      subgenres: tags(page, "Subgénero"),
+      tropes: tags(page, "Tropes"),
+      amazonUrl: url(page, "Amazon URL"),
       authorId: relationIds(page, "Autora")[0] ?? null,
       filterValues: filterValues(page),
     }));
@@ -48,7 +54,7 @@ export async function getStories(): Promise<Story[]> {
   });
 }
 
-export async function getStoryBySlug(slug: string): Promise<Story | null> {
+export async function getStoryBySlug(slug: string) {
   if (!validSlug(slug)) return null;
 
   const notionSlug = notionSlugForWebSlug(slug);
@@ -61,12 +67,17 @@ export async function getStoryBySlug(slug: string): Promise<Story | null> {
 
   const story = mapNotionPageToStory(pages[0]);
 
-  const [author, saga] = await Promise.all([
-    story.authorId ? notionRequest<unknown>(`/pages/${story.authorId}`) : null,
+  const authorIds = relationIds(pages[0], "Autora");
+  const [authorPages, saga] = await Promise.all([
+    authorIds.length ? queryPages("AUTORAS") : [],
     story.sagaId ? notionRequest<unknown>(`/pages/${story.sagaId}`) : null,
   ]);
-  if (isNotionPage(author)) story.authorName = getNotionPageTitle(author);
+  const names = new Map(authorPages.map((page) => [page.id, getNotionPageTitle(page)]));
+  const credits = authorIds.flatMap((id) => {
+    const name = names.get(id);
+    return name ? [{ id, name }] : [];
+  });
+  story.authorName = credits.map(({ name }) => name).join(", ") || null;
   if (isNotionPage(saga)) story.sagaName = getNotionPageTitle(saga);
-
-  return story;
+  return { ...story, credits };
 }

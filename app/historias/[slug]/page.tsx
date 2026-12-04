@@ -1,6 +1,7 @@
 import { ListCard, ListCardGrid } from "@/app/_components/list-card";
 import "../../_components/related-cards.css";
 import "./story-typography.css";
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "../../_components/breadcrumbs";
@@ -77,7 +78,7 @@ export default async function HistoriaPage({
   const story = await getStoryBySlug(slug);
   if (!story) notFound();
   const [stories, authors, sagas, seoPages] = await Promise.all([getStories(), getAuthors(), getSagas(), getSeoPages()]);
-  const author = authors.find((item) => item.id === story.authorId);
+  const authorSlugs = new Map(authors.map(({ id, slug }) => [id, slug]));
   const saga = sagas.find((item) => item.id === story.sagaId);
   const seriesContext = storySeriesContext(story, saga);
   const sagaStories = saga ? stories.filter((item) => item.sagaId === saga.id)
@@ -144,9 +145,12 @@ export default async function HistoriaPage({
         <div className="story-hero-info">
           <h1>{story.title}</h1>
           <div className="story-hero-details">
-            {(author || story.authorName) ? <p className="story-hero-author">
-              <span className="story-hero-detail-label">Autora</span>
-              {author ? <Link href={`/autoras/${author.slug}`}>{author.name}</Link> : story.authorName}
+            {story.credits.length > 0 ? <p className="story-hero-author">
+              <span className="story-hero-detail-label">{story.credits.length === 1 ? "Autora" : "Autoras"}</span>
+              <span>{story.credits.map(({ id, name }, index) => {
+                const slug = authorSlugs.get(id);
+                return <Fragment key={id}>{index > 0 && ", "}{slug ? <Link href={`/autoras/${slug}`}>{name}</Link> : name}</Fragment>;
+              })}</span>
             </p> : null}
             {(saga || story.sagaName) ? <p className="story-hero-saga">
               <span className="story-hero-detail-label">Saga</span>
@@ -242,7 +246,7 @@ export default async function HistoriaPage({
         id: story.id,
         slug: story.slug,
         title: story.title,
-        authorName: author?.name || story.authorName,
+        authorName: story.authorName,
         spice: story.spice,
         tropes: story.tropes,
         subgenres: story.subgenres,

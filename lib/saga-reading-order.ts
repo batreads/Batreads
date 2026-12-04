@@ -6,14 +6,14 @@ export function parseBookTitles(value: string): string[] {
     .filter(Boolean);
 }
 
-export type ReadingOrderEntry = {
+export type ReadingOrderEntry<T = Story> = {
   position: number;
   title: string | null;
-  story: Story | null;
+  story: T | null;
 };
 
-export function sagaReadingOrder(saga: Pick<Saga, "bookCount" | "bookTitles">, stories: Story[]): ReadingOrderEntry[] {
-  const numberedStories = new Map<number, Story[]>();
+export function sagaReadingOrder<T extends Pick<Story, "id" | "title" | "sagaNumber">>(saga: Pick<Saga, "bookCount" | "bookTitles">, stories: T[]): ReadingOrderEntry<T>[] {
+  const numberedStories = new Map<number, T[]>();
   for (const story of stories) {
     const position = story.sagaNumber;
     if (position === null || !Number.isSafeInteger(position) || position < 1) {
