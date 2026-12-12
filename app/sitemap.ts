@@ -7,10 +7,12 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteOrigin = siteUrl.origin;
+  // Route handlers run outside React’s render cache. Share this load explicitly.
+  const storiesPromise = getStories();
   const [stories, authors, sagas, seoPages] = await Promise.all([
-    getStories(),
+    storiesPromise,
     getAuthors(),
-    getSagas(),
+    getSagas(storiesPromise),
     getSeoPages(),
   ]);
 

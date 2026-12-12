@@ -47,8 +47,8 @@ export function mapSaga(page: NotionPage, storiesBySaga: Map<string, string[]>):
   };
 }
 
-export async function getSagas(): Promise<Saga[]> {
-  const [pages, stories] = await Promise.all([queryPages("SAGAS"), getStories()]);
+export async function getSagas(storiesPromise = getStories()): Promise<Saga[]> {
+  const [pages, stories] = await Promise.all([queryPages("SAGAS"), storiesPromise]);
   const storiesBySaga = new Map<string, string[]>();
   for (const story of stories) {
     if (story.sagaId) storiesBySaga.set(story.sagaId, [...(storiesBySaga.get(story.sagaId) ?? []), story.id]);

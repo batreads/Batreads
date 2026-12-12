@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { isNotionPage, notionRequest } from "./client";
 import {
   filterValues,
@@ -50,7 +51,7 @@ export async function getSagaBooks(sagaId: string) {
     }));
 }
 
-export async function getStories(): Promise<Story[]> {
+export const getStories = cache(async (): Promise<Story[]> => {
   const [pages, authors, sagas] = await Promise.all([
     queryPages("HISTORIAS", publicationFilter, [
       { property: "Fecha publicación en Batreads", direction: "descending" },
@@ -67,7 +68,7 @@ export async function getStories(): Promise<Story[]> {
     story.sagaName = story.sagaId ? sagaNames.get(story.sagaId) ?? null : null;
     return story;
   });
-}
+});
 
 export async function getStoryBySlug(slug: string) {
   if (!validSlug(slug)) return null;
