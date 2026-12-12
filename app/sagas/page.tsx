@@ -1,3 +1,4 @@
+import { getSagaCovers } from "@/lib/notion/stories";
 import { ListCard, ListCardGrid } from "@/app/_components/list-card";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export default async function SagasPage({ searchParams }: SagasPageProps) {
   const page = Number(requestedPage ?? 1);
   const pageStart = (page - 1) * SAGAS_PER_PAGE;
   const visibleSagas = sagas.slice(pageStart, pageStart + SAGAS_PER_PAGE);
+  const covers = await getSagaCovers(visibleSagas.map((saga) => saga.id));
   const sagaIds = new Set(sagas.map((saga) => saga.id));
   const relatedLists = seoPages
     .filter((page) => page.section === "listas" && page.indexable)
@@ -59,6 +61,7 @@ export default async function SagasPage({ searchParams }: SagasPageProps) {
           <SagaCard
             key={saga.id}
             saga={saga}
+            coverBooks={covers.filter((book) => book.sagaIds.includes(saga.id))}
             stories={stories.filter((story) => story.sagaId === saga.id)}
             authors={authors}
             linkAuthors={false}

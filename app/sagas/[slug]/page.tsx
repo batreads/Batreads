@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { ListCard, ListCardGrid } from "@/app/_components/list-card";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -135,8 +136,17 @@ export default async function SagaPage({ params }: PageProps) {
 
       <header className="saga-hero">
         <div className="saga-hero-heading">
-          <p className="saga-kicker">{saga.sagaType || "Saga"}{sagaAuthors.length > 0 ? ` · ${sagaAuthors.map((author) => author.name).join(", ")}` : ""}</p>
           <h1>{saga.h1 || saga.name}</h1>
+          {sagaAuthors.length > 0 && (
+            <div className="story-hero-details">
+              <p className="story-hero-author">
+                <span className="story-hero-detail-label">{sagaAuthors.length === 1 ? "Autora" : "Autoras"}</span>
+                {sagaAuthors.map(({ id, slug, name }, index) => (
+                  <Fragment key={id}>{index > 0 && ", "}<Link href={`/autoras/${slug}`}>{name}</Link></Fragment>
+                ))}
+              </p>
+            </div>
+          )}
         </div>
         <div className="saga-hero-copy">
           {saga.intro ? <div className="saga-hero-intro">{paragraphs(saga.intro).map((part) => <p key={part}>{part}</p>)}</div> : null}
@@ -153,13 +163,11 @@ export default async function SagaPage({ params }: PageProps) {
         <div className="saga-hero-art" aria-label="Portadas de los libros de la saga">
           {covers.length > 0 ? (
             <div className="saga-cover-gallery">
-              {covers.map((story, index) => index % 4 === 0 && (
-                <div className="saga-cover-row" key={story.id}>
-                  {covers.slice(index, index + 4).map((book, layer) => (
-                    <img key={book.id} src={book.coverUrl!} alt={`Portada de ${book.title}`} style={{ zIndex: 4 - layer }} />
-                  ))}
-                </div>
-              ))}
+              <div className="saga-cover-row" style={{ "--gaps": Math.max(1, covers.length - 1) } as React.CSSProperties}>
+                {covers.map((book, index) => (
+                  <img key={book.id} src={book.coverUrl!} alt={`Portada de ${book.title}`} style={{ zIndex: covers.length - index }} />
+                ))}
+              </div>
             </div>
           ) : saga.coverUrl ? <img className="saga-main-cover" src={saga.coverUrl} alt={`Portada de ${saga.name}`} /> : <span className="saga-art-monogram" aria-hidden="true">{saga.name.slice(0, 1)}</span>}
         </div>

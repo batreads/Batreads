@@ -73,3 +73,47 @@
     font-size: 15px;
   }
 }
+
+.sagas-catalog-page .saga-card-art { container-type: inline-size; }
+.sagas-catalog-page .saga-card-count { z-index: 8; }
+
+.saga-card-covers-4 { --size: min(132px, 30cqw); --step: 6deg; }
+.saga-card-covers-5 { --size: min(125px, 25cqw); --step: 5deg; }
+.saga-card-covers-6 { --size: min(118px, 21cqw); --step: 4deg; }
+
+:is(.saga-card-covers-4, .saga-card-covers-5, .saga-card-covers-6) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-top: 26px;
+}
+
+.sagas-catalog-page :is(.saga-card-covers-4, .saga-card-covers-5, .saga-card-covers-6) img {
+  position: static;
+  flex: none;
+  width: var(--size);
+  height: calc(var(--size) * 1.45);
+  transform: rotate(calc(var(--offset) * var(--step)));
+  transform-origin: center bottom;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 45%);
+  z-index: var(--layer);
+}
+
+:is(.saga-card-covers-4, .saga-card-covers-5, .saga-card-covers-6) img:not(:first-of-type) {
+  margin-left: calc(var(--size) * -.5);
+}
+
+.saga-card-covers-4 img { --center: 2.5; }
+.saga-card-covers-5 img { --center: 3; }
+.saga-card-covers-6 img { --center: 3.5; }
+.saga-card-covers img:nth-of-type(1) { --index: 1; }
+.saga-card-covers img:nth-of-type(2) { --index: 2; }
+.saga-card-covers img:nth-of-type(3) { --index: 3; }
+.saga-card-covers img:nth-of-type(4) { --index: 4; }
+.saga-card-covers img:nth-of-type(5) { --index: 5; }
+.saga-card-covers img:nth-of-type(6) { --index: 6; }
+.saga-card-covers img {
+  --offset: calc(var(--index) - var(--center));
+  --layer: calc(7 - max(var(--offset), -1 * var(--offset)) * 2);
+}

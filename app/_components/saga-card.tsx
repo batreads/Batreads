@@ -7,9 +7,10 @@ function LinkChevron() {
   return <svg className="saga-card-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 3 5 5-5 5" /></svg>;
 }
 
-export function SagaCard({ saga, stories, authorName, authors = [], showAuthor = true, linkAuthors = true, showDiscovery = false, headingLevel = 2, showArt = true, showGenre = true, showRelationshipTags = true, showLink = true, linkLabel = "Ver libros y orden de lectura" }: {
+export function SagaCard({ saga, stories, coverBooks, authorName, authors = [], showAuthor = true, linkAuthors = true, showDiscovery = false, headingLevel = 2, showArt = true, showGenre = true, showRelationshipTags = true, showLink = true, linkLabel = "Ver libros y orden de lectura" }: {
   saga: Saga;
   stories: Story[];
+  coverBooks?: Pick<Story, "id" | "title" | "sagaNumber" | "coverUrl">[];
   authorName?: string;
   authors?: Author[];
   showAuthor?: boolean;
@@ -23,8 +24,10 @@ export function SagaCard({ saga, stories, authorName, authors = [], showAuthor =
   linkLabel?: string;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
-  const orderedStories = [...stories].sort((a, b) => (a.sagaNumber ?? Infinity) - (b.sagaNumber ?? Infinity) || a.title.localeCompare(b.title, "es"));
-  const covers = orderedStories.filter((story) => story.coverUrl).slice(0, 3);
+  const byNumber = (a: Pick<Story, "title" | "sagaNumber">, b: Pick<Story, "title" | "sagaNumber">) => (a.sagaNumber ?? Infinity) - (b.sagaNumber ?? Infinity) || a.title.localeCompare(b.title, "es");
+  const orderedStories = [...stories].sort(byNumber);
+  const books = coverBooks?.length ? [...coverBooks].sort(byNumber) : orderedStories;
+  const covers = books.filter((story) => story.coverUrl).slice(0, coverBooks ? 6 : 3);
   const count = Math.max(saga.bookCount ?? 0, saga.bookTitles.length);
   const byline = authorName || [...new Set(stories.map((story) => story.authorName).filter(Boolean))].join(", ");
   const genre = stories.flatMap((story) => story.subgenres)
@@ -44,7 +47,7 @@ export function SagaCard({ saga, stories, authorName, authors = [], showAuthor =
   return (
     <article className={`saga-card${showArt ? "" : " saga-card-no-art"}`}>
       {showArt ? <Link className="saga-card-art" href={sagaPath} aria-label={`Ver ${saga.name}: libros y orden de lectura`}>
-        {saga.coverUrl ? <EditorialImage className="saga-card-feature-cover" src={saga.coverUrl} alt="" width={200} height={300}
+        {saga.coverUrl && (!coverBooks || covers.length < 2) ? <EditorialImage className="saga-card-feature-cover" src={saga.coverUrl} alt="" width={200} height={300}
           sizes="(max-width: 600px) 150px, 200px" loading="lazy" /> : covers.length > 0 ? (
           <div className={`saga-card-covers saga-card-covers-${covers.length}`}>
             {covers.map((story) => <EditorialImage src={story.coverUrl!} alt="" width={142} height={205}

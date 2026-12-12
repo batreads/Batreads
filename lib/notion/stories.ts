@@ -18,6 +18,21 @@ const publicationFilter = {
   ],
 };
 
+export async function getSagaCovers(sagaIds: string[]) {
+  if (!sagaIds.length) return [];
+  const pages = await queryPages("HISTORIAS", {
+    or: sagaIds.map((contains) => ({ property: "Saga", relation: { contains } })),
+  });
+  return pages.filter((page) => !page.archived && !page.in_trash && select(page, "Estado ficha") !== "Descartada")
+    .map((page) => ({
+      id: page.id,
+      sagaIds: relationIds(page, "Saga"),
+      sagaNumber: number(page, "N.º en saga"),
+      title: text(page, "Título"),
+      coverUrl: imageSource(url(page, "Portada URL")),
+    }));
+}
+
 export async function getSagaBooks(sagaId: string) {
   const pages = await queryPages("HISTORIAS", { property: "Saga", relation: { contains: sagaId } });
   return pages.filter((page) => !page.archived && !page.in_trash && select(page, "Estado ficha") !== "Descartada")
