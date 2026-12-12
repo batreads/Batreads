@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorCard } from "../_components/author-card";
 import { Breadcrumbs, createBreadcrumbList } from "../_components/breadcrumbs";
-import { getAuthors, getSagas, getSeoPages, getStories, storiesForSeoPage } from "@/lib/notion";
+import { getAuthors, getSagas, getSeoPages, getStories, hasStoryForSeoPage } from "@/lib/notion";
 import type { Story } from "@/lib/notion";
 import { websiteOpenGraph } from "@/lib/seo-metadata";
 import { siteUrl } from "@/lib/site-url";
@@ -53,11 +53,10 @@ export default async function AutorasPage({ searchParams }: AutorasPageProps) {
   const relatedLists = seoPages
     .filter((page) => page.section === "listas" && page.indexable)
     .map((page) => {
-      const hasRelatedAuthor = page.authorIds.some((id) => authorIds.has(id));
+      if (page.authorIds.some((id) => authorIds.has(id))) return { page, relevance: 2 };
       const hasRelatedStory = page.mainStoryIds.some((id) => authorIds.has(storiesById.get(id)?.authorId ?? ""))
-        || storiesForSeoPage(page, stories, authors, sagas)
-          .some((story) => authorIds.has(story.authorId ?? ""));
-      return { page, relevance: hasRelatedAuthor ? 2 : hasRelatedStory ? 1 : 0 };
+        || hasStoryForSeoPage(page, stories, authors, sagas, (story) => authorIds.has(story.authorId ?? ""));
+      return { page, relevance: hasRelatedStory ? 1 : 0 };
     })
     .sort((a, b) => b.relevance - a.relevance
       || (b.page.publishedAt ?? b.page.createdAt).localeCompare(a.page.publishedAt ?? a.page.createdAt)

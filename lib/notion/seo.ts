@@ -121,7 +121,7 @@ function matchesFilter(
   }
 }
 
-export function storiesForSeoPage(page: SeoPage, stories: Story[], authors: Author[] = [], sagas: Saga[] = []): Story[] {
+function storySelection(page: SeoPage, authors: Author[], sagas: Saga[]) {
   const isBooksLikePage = page.pageType === "BooksLikeLanding";
   const explicitIds = isBooksLikePage
     ? page.relatedStoryIds
@@ -129,11 +129,28 @@ export function storiesForSeoPage(page: SeoPage, stories: Story[], authors: Auth
   const explicitOrder = new Map(explicitIds.map((id, index) => [id, index]));
   const mainStoryIds = new Set(page.mainStoryIds);
 
-  return stories.filter((story) => {
+  function matches(story: Story) {
     if (isBooksLikePage && mainStoryIds.has(story.id)) return false;
     if (explicitOrder.has(story.id)) return true;
     if (!page.dynamicCollection || !page.filter1.field) return false;
     return matchesFilter(story, page.filter1, authors, sagas)
       && (!page.filter2.field || matchesFilter(story, page.filter2, authors, sagas));
-  }).sort((a, b) => (explicitOrder.get(a.id) ?? Infinity) - (explicitOrder.get(b.id) ?? Infinity));
+  }
+  return { matches, explicitOrder };
+}
+
+export function hasStoryForSeoPage(
+  page: SeoPage,
+  stories: Story[],
+  authors: Author[],
+  sagas: Saga[],
+  isRelevant: (story: Story) => boolean,
+): boolean {
+  const { matches } = storySelection(page, authors, sagas);
+  return stories.some((story) => isRelevant(story) && matches(story));
+}
+
+export function storiesForSeoPage(page: SeoPage, stories: Story[], authors: Author[] = [], sagas: Saga[] = []): Story[] {
+  const { matches, explicitOrder } = storySelection(page, authors, sagas);
+  return stories.filter(matches).sort((a, b) => (explicitOrder.get(a.id) ?? Infinity) - (explicitOrder.get(b.id) ?? Infinity));
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../_components/breadcrumbs";
 import { SagaCard } from "../_components/saga-card";
-import { getAuthors, getSagas, getSeoPages, getStories, storiesForSeoPage } from "@/lib/notion";
+import { getAuthors, getSagas, getSeoPages, getStories, hasStoryForSeoPage } from "@/lib/notion";
 import { websiteOpenGraph } from "@/lib/seo-metadata";
 import "./catalog.css";
 
@@ -35,13 +35,26 @@ export default async function SagasPage({ searchParams }: SagasPageProps) {
   const pageStart = (page - 1) * SAGAS_PER_PAGE;
   const visibleSagas = sagas.slice(pageStart, pageStart + SAGAS_PER_PAGE);
   const covers = await getSagaCovers(visibleSagas.map((saga) => saga.id));
+  const storiesBySaga = new Map<string, typeof stories>();
+  const coversBySaga = new Map<string, typeof covers>();
+  for (const { id } of visibleSagas) {
+    storiesBySaga.set(id, []);
+    coversBySaga.set(id, []);
+  }
+  for (const story of stories) {
+    if (story.sagaId) storiesBySaga.get(story.sagaId)?.push(story);
+  }
+  for (const book of covers) {
+    for (const id of new Set(book.sagaIds)) coversBySaga.get(id)?.push(book);
+  }
+
   const sagaIds = new Set(sagas.map((saga) => saga.id));
   const relatedLists = seoPages
     .filter((page) => page.section === "listas" && page.indexable)
     .map((page) => ({
       page,
       relevance: page.sagaIds.some((id) => sagaIds.has(id)) ? 2
-        : storiesForSeoPage(page, stories, authors, sagas).some((story) => story.sagaId && sagaIds.has(story.sagaId)) ? 1 : 0,
+        : hasStoryForSeoPage(page, stories, authors, sagas, (story) => !!story.sagaId && sagaIds.has(story.sagaId)) ? 1 : 0,
     }))
     .filter(({ relevance }) => relevance > 0)
     .sort((a, b) => b.relevance - a.relevance
@@ -61,8 +74,8 @@ export default async function SagasPage({ searchParams }: SagasPageProps) {
           <SagaCard
             key={saga.id}
             saga={saga}
-            coverBooks={covers.filter((book) => book.sagaIds.includes(saga.id))}
-            stories={stories.filter((story) => story.sagaId === saga.id)}
+            coverBooks={coversBySaga.get(saga.id) ?? []}
+            stories={storiesBySaga.get(saga.id) ?? []}
             authors={authors}
             linkAuthors={false}
             showDiscovery
