@@ -4,13 +4,19 @@ import { createCollectionOpenGraphImage, createOpenGraphImage, OG_SIZE } from "@
 export const alt = "Saga de dark romance en Batreads";
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const revalidate = 3600;
+export const revalidate = 43200;
 export const runtime = "nodejs";
+
+// Generate each image on first request and reuse it until revalidation.
+export function generateStaticParams() {
+  return [];
+}
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   try {
     const slug = (await params).slug;
-    const [saga, stories] = await Promise.all([getSagaBySlug(slug), getStories()]);
+    const storiesPromise = getStories();
+    const [saga, stories] = await Promise.all([getSagaBySlug(slug, storiesPromise), storiesPromise]);
     if (saga) {
       const storyIds = new Set(saga.storyIds);
       return await createCollectionOpenGraphImage({

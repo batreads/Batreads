@@ -60,7 +60,7 @@ export async function getSagas(storiesPromise = getStories()): Promise<Saga[]> {
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
 }
 
-export async function getSagaBySlug(slug: string): Promise<Saga | null> {
+export async function getSagaBySlug(slug: string, storiesPromise?: ReturnType<typeof getStories>): Promise<Saga | null> {
   if (!validSlug(slug)) return null;
-  return (await getSagas()).find((saga) => saga.slug === slug) ?? null;
+  return (await getSagas(storiesPromise)).find((saga) => saga.slug === slug) ?? null;
 }

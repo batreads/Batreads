@@ -4,8 +4,13 @@ import { createOpenGraphImage, OG_SIZE } from "@/lib/og-image";
 export const alt = "Descubre tu próxima lectura en Batreads";
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const runtime = "nodejs";
+
+// Generate each image on first request and reuse it until revalidation.
+export function generateStaticParams() {
+  return [];
+}
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   try {
