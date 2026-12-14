@@ -1,0 +1,128 @@
+.newsletter-popup {
+  position: fixed;
+  z-index: 50;
+  right: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: 364px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: 22px 22px 16px;
+  border-radius: 16px;
+  background: #b8ead9;
+  color: #14372f;
+  box-shadow: 0 10px 38px rgb(0 0 0 / 40%);
+}
+
+.newsletter-popup-close {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.newsletter-popup-close:hover {
+  background: rgb(20 55 47 / 8%);
+}
+
+.newsletter-popup :is(button, a):focus-visible {
+  outline: 2px solid #14372f;
+  outline-offset: 2px;
+}
+
+.newsletter-popup .site-footer-newsletter-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-right: 28px;
+}
+
+.newsletter-popup h2 {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.newsletter-popup-copy {
+  margin: 8px 0 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.newsletter-popup .site-footer-newsletter-cta {
+  min-height: 46px;
+  padding: 10px 14px;
+  gap: 12px;
+}
+
+.newsletter-popup-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+body:has(.site-header-mobile-menu) .newsletter-popup {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .newsletter-popup {
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 10px;
+    width: auto;
+    max-height: calc(100dvh - 20px - env(safe-area-inset-bottom));
+    padding: 15px 16px 12px;
+  }
+
+  .newsletter-popup h2 {
+    font-size: clamp(20px, 5.7vw, 24px);
+  }
+
+  .newsletter-popup-copy {
+    margin: 6px 0 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .newsletter-popup .site-footer-newsletter-cta {
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 680px) {
+  .newsletter-popup .site-footer-newsletter-eyebrow {
+    display: none;
+  }
+
+  .newsletter-popup h2 {
+    padding-right: 28px;
+    font-size: 19px;
+  }
+
+  .newsletter-popup-copy {
+    margin: 6px 0 9px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .newsletter-popup {
+    animation: newsletter-enter 240ms ease-out;
+  }
+}
+
+@keyframes newsletter-enter {
+  from { transform: translateY(20px); opacity: 0; }
+}

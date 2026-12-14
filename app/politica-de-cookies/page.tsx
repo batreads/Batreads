@@ -35,6 +35,12 @@ export default function CookiePolicyPage() {
             <p>La duración efectiva de las cookies de Analytics puede ser menor según el navegador. La cookie de preferencias no mide tu actividad.</p>
           </section>
 
+          <section aria-labelledby="newsletter-preference">
+            <h2 id="newsletter-preference">Invitación a la newsletter</h2>
+            <p>Si cierras la invitación, la ocultamos durante 14 días. Si pulsas el enlace de suscripción en la invitación o en el pie de página, la ocultamos durante 90 días. Guardamos solo la fecha de fin de la pausa en el almacenamiento local de tu navegador (<code>batreads_newsletter_until</code>). La eliminamos cuando vuelves a navegar por el contenido una vez vencida. Puedes borrarla antes desde los datos del sitio en tu navegador.</p>
+            <p>La suscripción se completa en Substack. El clic en el enlace no confirma que te hayas suscrito. Si aceptas Google Analytics, también medimos las veces que se muestra y se cierra la invitación y los clics en los enlaces de suscripción.</p>
+          </section>
+
           <section aria-labelledby="cookies-analytics">
             <h2 id="cookies-analytics">Medición con Google Analytics 4</h2>
             <p>Si aceptas, usamos Google Analytics 4 para conocer datos estadísticos sobre las visitas y las páginas consultadas. El identificador de medición de Batreads es <code>G-8JDPRM1WFL</code>. El servicio lo presta Google; puedes consultar su <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">política de privacidad</a>.</p>

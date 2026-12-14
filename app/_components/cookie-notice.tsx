@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { NewsletterPopup } from "./newsletter-popup";
 
 const NOTICE_VERSION = "ga4-v1";
 const PREFERENCE_COOKIE = "batreads_cookie_preference";
@@ -85,7 +86,7 @@ function clearAnalyticsCookies() {
   }
 }
 
-export function CookieNotice() {
+export function SiteNotices() {
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -125,9 +126,9 @@ export function CookieNotice() {
     }
   }
 
-  if (!ready || !visible) return null;
+  if (!ready) return null;
 
-  return (
+  const cookieNotice = visible && (
     <section className="cookie-notice" aria-labelledby="cookie-notice-title">
       <button className="cookie-notice-close" type="button" aria-label="Cerrar aviso sin cambiar tu elección de cookies" onClick={() => setVisible(false)}>×</button>
       <div className="cookie-notice-inner">
@@ -147,5 +148,12 @@ export function CookieNotice() {
         </div>
       </div>
     </section>
+  );
+
+  return (
+    <>
+      {cookieNotice}
+      <Suspense fallback={null}><NewsletterPopup cookiesVisible={visible} /></Suspense>
+    </>
   );
 }
