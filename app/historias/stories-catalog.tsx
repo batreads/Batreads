@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { StoryGrid } from "../_components/story-grid";
 import type { Story } from "@/lib/notion";
 import { filterKeys, sortLabels, STORIES_PER_PAGE, type FilterDefinition, type FilterKey, type SortKey } from "@/lib/story-catalog";
@@ -35,6 +33,8 @@ function paginationItems(page: number, pageCount: number) {
   return [...pages].filter((item) => item >= 1 && item <= pageCount).sort((a, b) => a - b);
 }
 
+const navigationKey = "batreads:historias:navigation";
+
 export function StoriesCatalog({
   stories,
   authorNames,
@@ -66,7 +66,6 @@ export function StoriesCatalog({
   page: number;
   pageCount: number;
 }) {
-  const router = useRouter();
   // Prerender real pagination links. Read attribution from the browser only after hydration.
   const [browserQuery, setBrowserQuery] = useState(initialQuery);
   useEffect(() => {
@@ -77,8 +76,6 @@ export function StoriesCatalog({
   const filterAreaRef = useRef<HTMLDivElement>(null);
   const filterButtonsRef = useRef<Partial<Record<FilterKey, HTMLButtonElement>>>({});
   const resultsRef = useRef<HTMLDivElement>(null);
-  const previousPageRef = useRef(page);
-  const shouldScrollToResultsRef = useRef(false);
 
   const activeCount = filterKeys.reduce((count, key) => count + Number(selected[key].length > 0), 0) + Number(Boolean(trope)) + Number(wattpadAvailable) + Number(kindleUnlimitedAvailable);
   const heading = moodLabel ? moodHeadings[moodLabel] ?? `Libros de dark romance · ${moodLabel}` : trope ? `Libros de dark romance · ${trope}` : "Libros de dark romance en español";
@@ -99,29 +96,54 @@ export function StoriesCatalog({
     };
   }, [openFilter]);
 
+  // A client-side route transition can reuse the static page for a rewritten
+  // query. Navigate via the server and restore the catalog controls on arrival.
   useEffect(() => {
-    if (!shouldScrollToResultsRef.current || previousPageRef.current === page) {
-      previousPageRef.current = page;
-      return;
-    }
+    try {
+      const saved = sessionStorage.getItem(navigationKey);
+      sessionStorage.removeItem(navigationKey);
+      if (!saved) return;
+      const state = JSON.parse(saved);
+      if (state.href !== window.location.pathname + window.location.search) return;
+      setPanelOpen(state.panelOpen);
+      requestAnimationFrame(() => {
+        if (state.results) {
+          resultsRef.current?.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start",
+          });
+        } else {
+          window.scrollTo(0, state.scrollY);
+          const key = filterKeys.find((key) => key === state.focus);
+          if (key) filterButtonsRef.current[key]?.focus({ preventScroll: true });
+        }
+      });
+    } catch { /* Storage may be disabled. Navigation still works. */ }
+  }, []);
 
-    shouldScrollToResultsRef.current = false;
-    previousPageRef.current = page;
-    const results = resultsRef.current;
-    if (!results) return;
+  function rememberNavigation(href: string, results: boolean) {
+    try {
+      sessionStorage.setItem(navigationKey, JSON.stringify({
+        href, results, panelOpen, focus: openFilter, scrollY: window.scrollY,
+      }));
+    } catch { /* Storage is optional. */ }
+  }
 
-    results.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      block: "start",
-    });
-  }, [page]);
+  function onPageClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const { pathname, search } = event.currentTarget;
+    if (search === window.location.search) event.preventDefault();
+    else rememberNavigation(pathname + search, true);
+  }
 
   function updateUrl(update: (params: URLSearchParams) => void) {
     const params = new URLSearchParams(window.location.search);
     update(params);
     params.delete("page");
     const query = params.toString();
-    router.push(`/historias${query ? `?${query}` : ""}`, { scroll: false });
+    const href = `/historias${query ? `?${query}` : ""}`;
+    rememberNavigation(href, false);
+    window.location.assign(href);
   }
 
   function pageHref(nextPage: number) {
@@ -132,7 +154,7 @@ export function StoriesCatalog({
     return `/historias${query ? `?${query}` : ""}`;
   }
 
-  function toggleOption(key: FilterKey, value: string, fromMenu = false) {
+  function toggleOption(key: FilterKey, value: string) {
     updateUrl((params) => {
       if (hasMood) {
         params.delete("mood");
@@ -145,10 +167,6 @@ export function StoriesCatalog({
       params.delete(key);
       next.forEach((item) => params.append(key, item));
     });
-    if (fromMenu) {
-      setOpenFilter(null);
-      requestAnimationFrame(() => filterButtonsRef.current[key]?.focus());
-    }
   }
 
   function removeContext(key: "mood" | "trope") {
@@ -225,7 +243,7 @@ export function StoriesCatalog({
                     <div className="stories-filter-options" id={`stories-filter-options-${key}`} aria-label={label}>
                       {options.length ? options.map((value) => (
                         <label className="stories-filter-option" key={value}>
-                          <input type="checkbox" checked={selected[key].includes(value)} onChange={() => toggleOption(key, value, true)} />
+                          <input type="checkbox" checked={selected[key].includes(value)} onChange={() => toggleOption(key, value)} />
                           <span>{["dark", "spicy", "toxicity", "violence", "plot"].includes(key) ? `${value}/5` : value}</span>
                         </label>
                       )) : <p className="stories-filter-no-options">Sin opciones disponibles</p>}
@@ -266,16 +284,16 @@ export function StoriesCatalog({
         <p className="stories-results-range">Mostrando {(page - 1) * STORIES_PER_PAGE + 1}–{Math.min(page * STORIES_PER_PAGE, total)} de {total}</p>
         <nav className="stories-pagination" aria-label="Paginación de libros">
           {page > 1
-            ? <Link href={pageHref(page - 1)} scroll={false} onNavigate={() => { shouldScrollToResultsRef.current = true; }}>← Anterior</Link>
+            ? <a href={pageHref(page - 1)} onClick={onPageClick}>← Anterior</a>
             : <span className="stories-pagination-disabled" aria-disabled="true">← Anterior</span>}
           <div className="stories-pagination-pages">
             {paginationItems(page, pageCount).map((item, index, items) => <span key={item} className="stories-pagination-item">
               {index > 0 && item - items[index - 1] > 1 ? <span className="stories-pagination-ellipsis" aria-hidden="true">…</span> : null}
-              <Link href={pageHref(item)} scroll={false} onNavigate={() => { shouldScrollToResultsRef.current = item !== page; }} aria-current={item === page ? "page" : undefined} aria-label={`Página ${item}`}>{item}</Link>
+              <a href={pageHref(item)} onClick={onPageClick} aria-current={item === page ? "page" : undefined} aria-label={`Página ${item}`}>{item}</a>
             </span>)}
           </div>
           {page < pageCount
-            ? <Link href={pageHref(page + 1)} scroll={false} onNavigate={() => { shouldScrollToResultsRef.current = true; }}>Siguiente →</Link>
+            ? <a href={pageHref(page + 1)} onClick={onPageClick}>Siguiente →</a>
             : <span className="stories-pagination-disabled" aria-disabled="true">Siguiente →</span>}
         </nav>
         </> : null}

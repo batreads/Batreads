@@ -2,7 +2,6 @@ import { type CatalogQuery } from "@/lib/catalog-params";
 import { getSagaCovers } from "@/lib/notion/stories";
 import { ListCard, ListCardGrid } from "@/app/_components/list-card";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../_components/breadcrumbs";
 import { SagaCard } from "../_components/saga-card";
@@ -91,14 +90,14 @@ export async function Listing({ query: currentSearchParams = {} }: { query?: Cat
       {sagas.length > 0 ? <>
         <p className="stories-results-range">Mostrando {pageStart + 1}–{Math.min(pageStart + SAGAS_PER_PAGE, sagas.length)} de {sagas.length} sagas</p>
         <nav className="stories-pagination" aria-label="Paginación de sagas">
-          {page > 1 ? <Link href={pagePath(page - 1)}>← Anterior</Link>
+          {page > 1 ? <a href={pagePath(page - 1)}>← Anterior</a>
             : <span className="stories-pagination-disabled" aria-disabled="true">← Anterior</span>}
           <div className="stories-pagination-pages">
             {Array.from({ length: pageCount }, (_, index) => index + 1).map((item) => (
-              <Link key={item} href={pagePath(item)} aria-current={item === page ? "page" : undefined} aria-label={`Página ${item}`}>{item}</Link>
+              <a key={item} href={pagePath(item)} aria-current={item === page ? "page" : undefined} aria-label={`Página ${item}`}>{item}</a>
             ))}
           </div>
-          {page < pageCount ? <Link href={pagePath(page + 1)}>Siguiente →</Link>
+          {page < pageCount ? <a href={pagePath(page + 1)}>Siguiente →</a>
             : <span className="stories-pagination-disabled" aria-disabled="true">Siguiente →</span>}
         </nav>
       </> : null}

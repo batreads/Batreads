@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useId, useRef } from "react";
 import { CarouselControls } from "./carousel-controls";
 import type { Mood } from "@/lib/moods";
@@ -28,7 +27,7 @@ export function MoodExplorer({ moods }: { moods: Mood[] }) {
         </p>
         <div className="home-moods-grid" id={trackId} ref={track} role="region" aria-label="Moods de lectura" tabIndex={0}>
           {moods.map(({ slug, label }) => (
-            <Link className="home-mood-card" href={`/historias?mood=${slug}`} key={slug}>
+            <a className="home-mood-card" href={`/historias?mood=${slug}`} key={slug}>
               <span className="home-mood-card-media">
                 <Image src={`/images/moods/${slug}.png`} alt="" fill sizes="(max-width: 640px) 144px, 160px" />
               </span>
@@ -36,7 +35,7 @@ export function MoodExplorer({ moods }: { moods: Mood[] }) {
               <span className="home-mood-card-arrow" aria-hidden="true">
                 <Image src="/icons/mood-arrow.svg" alt="" width={20} height={20} />
               </span>
-            </Link>
+            </a>
           ))}
         </div>
       </div>
