@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { StoryGrid } from "../_components/story-grid";
 import type { Story } from "@/lib/notion";
 import { filterKeys, sortLabels, STORIES_PER_PAGE, type FilterDefinition, type FilterKey, type SortKey } from "@/lib/story-catalog";
@@ -38,6 +38,7 @@ function paginationItems(page: number, pageCount: number) {
 export function StoriesCatalog({
   stories,
   authorNames,
+  initialQuery,
   definitions,
   selected,
   moodLabel,
@@ -52,6 +53,7 @@ export function StoriesCatalog({
 }: {
   stories: Story[];
   authorNames: Record<string, string>;
+  initialQuery: string;
   definitions: FilterDefinition[];
   selected: Record<FilterKey, string[]>;
   moodLabel: string | null;
@@ -65,7 +67,11 @@ export function StoriesCatalog({
   pageCount: number;
 }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  // Prerender real pagination links. Read attribution from the browser only after hydration.
+  const [browserQuery, setBrowserQuery] = useState(initialQuery);
+  useEffect(() => {
+    setBrowserQuery(window.location.search);
+  }, [initialQuery]);
   const [panelOpen, setPanelOpen] = useState(false);
   const [openFilter, setOpenFilter] = useState<FilterKey | null>(null);
   const filterAreaRef = useRef<HTMLDivElement>(null);
@@ -111,7 +117,7 @@ export function StoriesCatalog({
   }, [page]);
 
   function updateUrl(update: (params: URLSearchParams) => void) {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     update(params);
     params.delete("page");
     const query = params.toString();
@@ -119,7 +125,7 @@ export function StoriesCatalog({
   }
 
   function pageHref(nextPage: number) {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(browserQuery);
     if (nextPage === 1) params.delete("page");
     else params.set("page", String(nextPage));
     const query = params.toString();

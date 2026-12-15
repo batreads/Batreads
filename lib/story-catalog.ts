@@ -1,14 +1,15 @@
+import { filterKeys } from "./catalog-params";
 import { getMood, moodFilters } from "@/lib/moods";
 import { compareBatreadsPublication } from "@/lib/notion/recent-stories";
 import type { Story } from "@/lib/notion";
 
 export const STORIES_PER_PAGE = 10;
 
-export type FilterKey = "subgenre" | "tropes" | "relationship" | "rhythm" | "dark" | "spicy" | "toxicity" | "violence" | "plot";
+export type FilterKey = (typeof filterKeys)[number];
 export type SortKey = "recommended" | "rating" | "dark" | "spicy" | "title";
 export type FilterDefinition = { key: FilterKey; label: string; options: string[] };
 
-export const filterKeys: FilterKey[] = ["subgenre", "tropes", "relationship", "rhythm", "dark", "spicy", "toxicity", "violence", "plot"];
+export { filterKeys };
 export const sortLabels: Record<SortKey, string> = {
   recommended: "Últimas añadidas",
   rating: "Mejor valoradas",

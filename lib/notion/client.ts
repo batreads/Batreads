@@ -1,3 +1,4 @@
+import { workAsyncStorage } from "next/dist/server/app-render/work-async-storage.external.js";
 import type { NotionPage } from "./types";
 
 const NOTION_API = "https://api.notion.com/v1";
@@ -23,15 +24,21 @@ export async function notionRequest<T>(
     throw new Error("Falta NOTION_TOKEN para consultar Notion.");
   }
 
+  // Next also renders the root not-found boundary (including its Notion queries)
+  // into every RSC payload. Scope its TTL to the rendering route as well.
+  const route = workAsyncStorage.getStore()?.route;
+  const listing = route === "/historias" || route === "/autoras" || route === "/sagas";
   const requestOptions = {
     method: options.method ?? "GET",
     headers: {
+      // Next keys the data cache by headers, but not by next.revalidate.
+      ...(listing ? { "X-Batreads-Cache": "first-page" } : {}),
       Authorization: `Bearer ${token}`,
       "Notion-Version": NOTION_VERSION,
       "Content-Type": "application/json",
     },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    next: { revalidate: 3600 },
+    next: { revalidate: listing ? 14400 : 3600 },
   };
   let response = await fetch(`${NOTION_API}${path}`, requestOptions);
   for (let retry = 0; response.status === 429 && retry < 4; retry += 1) {

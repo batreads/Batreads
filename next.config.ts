@@ -1,7 +1,25 @@
 import type { NextConfig } from "next";
 
+import { storyQueryKeys } from "./lib/catalog-params";
+
+// One rule per key: multiple conditions on a single rule would require every filter.
+const catalogs = ["historias", "autoras", "sagas"];
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
+  rewrites() {
+    return {
+      beforeFiles: catalogs.flatMap((catalog) => {
+        const keys = catalog === "historias" ? ["page", ...storyQueryKeys] : ["page"];
+        return keys.map((key) => ({
+          source: `/${catalog}`,
+          has: [{ type: "query" as const, key, value: ".*" }],
+          destination: `/${catalog}/listado/consulta`,
+        }));
+      }),
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   redirects() {
     // Preserve legacy list URLs independently of Notion's canonical Ruta field.
     const listRedirects = [
@@ -16,6 +34,12 @@ const nextConfig: NextConfig = {
 
     return [
       ...listRedirects,
+      // Redirects precede rewrites. Keep the internal render targets out of search results.
+      ...catalogs.map((catalog) => ({
+        source: `/${catalog}/listado/consulta`,
+        destination: `/${catalog}`,
+        permanent: true,
+      })),
       {
         source: "/:path*/opengraph-image",
         destination: "/images/batreads-social.png",
