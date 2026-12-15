@@ -11,7 +11,7 @@ import { AuthorIndex } from "../../_components/author-index";
 import { FaqAnswer } from "../../_components/faq-answer";
 import { getAuthorBySlug, getAuthors, getEditorialBlocks, getSagas, getSeoPages, getStories } from "@/lib/notion";
 import type { Author, SeoPage } from "@/lib/notion";
-import { authorDescription } from "@/lib/seo-metadata";
+import { authorDescription, websiteOpenGraph } from "@/lib/seo-metadata";
 import { sortByReadingGuide } from "@/lib/author-reading-order";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -82,15 +82,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/autoras/${author.slug}` },
-    openGraph: {
-      title,
-      description,
-      url: `/autoras/${author.slug}`,
-      siteName: "Batreads",
-      type: "website",
-      locale: "es_ES",
-    },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: websiteOpenGraph(`/autoras/${author.slug}`),
   };
 }
 

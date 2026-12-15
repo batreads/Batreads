@@ -1,7 +1,14 @@
 import type { Author, Saga, SeoPage } from "./notion/types";
 
-export function websiteOpenGraph(url: string) {
-  return { url, siteName: "Batreads", type: "website" as const, locale: "es_ES" };
+export const socialImage = {
+  url: "/images/batreads-social.png",
+  width: 1200,
+  height: 630,
+  alt: "Batreads · Dark romance en español",
+};
+
+export function websiteOpenGraph(url?: string) {
+  return { url, siteName: "Batreads", type: "website" as const, locale: "es_ES", images: [socialImage] };
 }
 
 export function brandedTitle(title: string): string {

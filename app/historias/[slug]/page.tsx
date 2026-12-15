@@ -12,6 +12,7 @@ import { storyRecommendations } from "@/lib/story-recommendations";
 import { getAuthors, getSagas, getSeoPages, getStories, getStoryBySlug, storiesForSeoPage, type Story } from "@/lib/notion";
 import { EditorialImage } from "../../_components/editorial-image";
 // import { BookSharing } from "../../_components/book-sharing";
+import { websiteOpenGraph } from "@/lib/seo-metadata";
 import { storySeriesContext } from "@/lib/story-series-context";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -38,8 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "article", siteName: "Batreads", locale: "es_ES" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { ...websiteOpenGraph(url), type: "article" },
   };
 }
 

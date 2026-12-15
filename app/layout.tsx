@@ -6,6 +6,7 @@ import { SiteHeader, SiteHeaderFallback } from "./_components/site-header";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteNotices } from "./_components/cookie-notice";
 import { VercelAnalytics } from "./_components/vercel-analytics";
+import { socialImage, websiteOpenGraph } from "@/lib/seo-metadata";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -15,12 +16,8 @@ export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: "Dark romance en español: descubre tu próxima obsesión | Batreads",
   description: "Descubre tu próxima obsesión con recomendaciones reales de dark romance. Hemos leído los libros y te contamos qué esperar de cada historia antes de elegir.",
-  openGraph: {
-    siteName: "Batreads",
-    type: "website",
-    locale: "es_ES",
-  },
-  twitter: { card: "summary_large_image" },
+  openGraph: websiteOpenGraph(),
+  twitter: { card: "summary_large_image", images: [socialImage] },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

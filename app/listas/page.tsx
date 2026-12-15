@@ -12,15 +12,7 @@ export const metadata: Metadata = {
   title: "Listas de dark romance y libros recomendados | Batreads",
   description: "Descubre nuestras recomendaciones de dark romance y encuentra tu próxima lectura. Listas de libros seleccionados para ayudarte a elegir qué leer.",
   alternates: { canonical: "/listas" },
-  openGraph: {
-    ...websiteOpenGraph("/listas"),
-    images: [{
-      url: "/opengraph-image",
-      width: 1200,
-      height: 630,
-      alt: "Batreads: tu próxima obsesión empieza aquí. Dark romance y romantasy",
-    }],
-  },
+  openGraph: websiteOpenGraph("/listas"),
 };
 
 const explorationLinks = [
