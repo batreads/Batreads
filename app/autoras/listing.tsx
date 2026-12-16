@@ -104,7 +104,7 @@ export async function Listing({ query: currentSearchParams = {} }: { query?: Cat
       </header>
       {authors.length === 0 ? <p>Todavía no hay autoras con historias publicadas.</p> : (
         <div className="author-grid">{visibleAuthors.map((author) => (
-          <AuthorCard author={author} recommendedStory={bestRatedStoryByAuthor.get(author.id)} key={author.id} />
+          <AuthorCard author={author} recommendedStory={bestRatedStoryByAuthor.get(author.id)} prefetch={false} key={author.id} />
         ))}</div>
       )}
       {pageCount > 1 ? <>

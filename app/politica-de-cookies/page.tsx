@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "../_components/breadcrumbs";
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: "Política de cookies · Batreads",
   description: "Información sobre las cookies y el almacenamiento de preferencias en Batreads.",

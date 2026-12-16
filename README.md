@@ -41,9 +41,13 @@ hay que revisar ese archivo y la configuración del dominio en Vercel.
 
 ## Publicación desde Notion
 
-Las páginas se generan desde `lib/notion`; añadir un registro publicado no
-requiere crear un archivo de ruta. Las consultas y las páginas se revalidan
-aproximadamente cada hora.
+Las páginas se generan desde `lib/notion`. Añadir un registro publicado no
+requiere crear un archivo de ruta. La portada, los cuatro catálogos, las fichas,
+las listas y el sitemap se revalidan a partir de las 6 horas. Apoya y las dos
+páginas legales se revalidan a partir de las 24 horas. La primera visita tras
+ese intervalo puede recibir la versión anterior mientras se regenera la página.
+Las consultas con filtros o paginación siguen siendo dinámicas y reutilizan
+los datos de Notion de los catálogos.
 
 Las imágenes para compartir (Open Graph) solo leen portadas del repositorio,
 con rutas `/images/...` dentro de `public/images/` y un máximo de 5 MB por
@@ -85,8 +89,6 @@ páginas SEO/Listas solo incluye aquellas con `Indexable` activado. **Desactivar
 `Indexable` no añade una metaetiqueta `noindex` ni impide acceder a la página**:
 solo la omite del sitemap. Actualmente `/componentes` sí declara `noindex` de
 forma explícita. No hay un `noindex` global para la web o las vistas previas.
-El sitemap se genera en cada petición, aunque las consultas a Notion conservan
-una caché aproximada de una hora.
 
 ## Estadísticas de tráfico
 

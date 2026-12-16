@@ -2,8 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAuthors, getSagas, getSeoPages, getStories } from "@/lib/notion";
 import { siteUrl } from "@/lib/site-url";
 
-// Reuse the generated XML between hourly revalidations.
-export const revalidate = 3600;
+export const revalidate = 21600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteOrigin = siteUrl.origin;

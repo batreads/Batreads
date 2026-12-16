@@ -4,6 +4,8 @@ import Link from "next/link";
 // import { KofiWidget } from "./kofi-widget"; // Recuperar junto con la tarjeta de café.
 import { SupportSharing } from "./support-sharing";
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: "Apoya Batreads | Comparte o colabora",
   description: "Ayuda a que Batreads siga creciendo: comparte la web con otra lectora o propón una colaboración editorial.",

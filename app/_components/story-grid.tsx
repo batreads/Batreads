@@ -7,10 +7,12 @@ export function StoryGrid({
   authorNames = {},
   headingLevel = 2,
   showActions = false,
+  prefetch,
 }: {
   stories: Story[];
   authorNames?: Record<string, string>;
   headingLevel?: 2 | 3;
+  prefetch?: boolean;
   showActions?: boolean;
 }) {
   if (stories.length === 0) return <p>Todavía no hay historias publicadas.</p>;
@@ -62,7 +64,7 @@ export function StoryGrid({
                 </div>
               ) : null}
               {showActions ? <nav className="books-like-hero-actions story-card-actions" aria-label={`Explorar ${story.title}`}>
-                <Link href={`/historias/${story.slug}`}>Ver ficha del libro</Link>
+                <Link prefetch={prefetch} href={`/historias/${story.slug}`}>Ver ficha del libro</Link>
                 {story.amazonUrl ? <a className="books-like-amazon" href={story.amazonUrl}
                   target="_blank" rel="sponsored noopener noreferrer">Ver en Amazon <span aria-hidden="true">↗</span></a> : null}
               </nav> : null}
@@ -72,7 +74,7 @@ export function StoryGrid({
         const className = isHiddenGem ? "story-card story-card-hidden-gem" : "story-card";
         return showActions
           ? <article className={className} key={story.id}>{content}</article>
-          : <Link className={className} href={`/historias/${story.slug}`} key={story.id}>{content}</Link>;
+          : <Link prefetch={prefetch} className={className} href={`/historias/${story.slug}`} key={story.id}>{content}</Link>;
       })}
     </div>
   );

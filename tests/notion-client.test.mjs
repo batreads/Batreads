@@ -29,3 +29,26 @@ test("reports other Notion errors without retrying", async (t) => {
   await assert.rejects(notionRequest("/test"), /401/);
   assert.equal(request.mock.callCount(), 1);
 });
+
+test("isolates Notion cache entries by revalidation interval", async (t) => {
+  const { workAsyncStorage } = await import("next/dist/server/app-render/work-async-storage.external.js");
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json({}));
+  const store = t.mock.method(workAsyncStorage, "getStore");
+  const keys = new Map();
+  for (const [seconds, routes] of [
+    [21600, ["/", "/sitemap.xml", "/historias/[slug]", "/listas/[slug]", "/autoras/listado/consulta", "/sagas"]],
+    [86400, ["/apoya", "/politica-de-cookies", "/condiciones-y-aviso-legal"]],
+    [3600, ["/listas/ultima", "/_not-found"]],
+  ]) {
+    for (const route of routes) {
+      store.mock.mockImplementation(() => ({ route }));
+      await notionRequest("/test");
+      const options = request.mock.calls.at(-1).arguments[1];
+      assert.equal(options.next.revalidate, seconds, route);
+      const key = options.headers["X-Batreads-Cache"];
+      if (keys.has(seconds)) assert.equal(key, keys.get(seconds), route);
+      keys.set(seconds, key);
+    }
+  }
+  assert.equal(new Set(keys.values()).size, 3);
+});

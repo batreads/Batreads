@@ -14,6 +14,8 @@ import type { Author, SeoPage } from "@/lib/notion";
 import { authorDescription, websiteOpenGraph } from "@/lib/seo-metadata";
 import { sortByReadingGuide } from "@/lib/author-reading-order";
 
+export const revalidate = 21600;
+
 type PageProps = { params: Promise<{ slug: string }> };
 
 function verifiedDate(value: string | null) {

@@ -7,7 +7,7 @@ function LinkChevron() {
   return <svg className="saga-card-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 3 5 5-5 5" /></svg>;
 }
 
-export function SagaCard({ saga, stories, coverBooks, authorName, authors = [], showAuthor = true, linkAuthors = true, showDiscovery = false, headingLevel = 2, showArt = true, showGenre = true, showRelationshipTags = true, showLink = true, linkLabel = "Ver libros y orden de lectura" }: {
+export function SagaCard({ saga, stories, coverBooks, authorName, authors = [], showAuthor = true, linkAuthors = true, showDiscovery = false, headingLevel = 2, showArt = true, showGenre = true, showRelationshipTags = true, showLink = true, linkLabel = "Ver libros y orden de lectura", prefetch }: {
   saga: Saga;
   stories: Story[];
   coverBooks?: Pick<Story, "id" | "title" | "sagaNumber" | "coverUrl">[];
@@ -17,6 +17,7 @@ export function SagaCard({ saga, stories, coverBooks, authorName, authors = [], 
   linkAuthors?: boolean;
   showDiscovery?: boolean;
   headingLevel?: 2 | 3;
+  prefetch?: boolean;
   showArt?: boolean;
   showGenre?: boolean;
   showRelationshipTags?: boolean;
@@ -46,7 +47,7 @@ export function SagaCard({ saga, stories, coverBooks, authorName, authors = [], 
 
   return (
     <article className={`saga-card${showArt ? "" : " saga-card-no-art"}`}>
-      {showArt ? <Link className="saga-card-art" href={sagaPath} aria-label={`Ver ${saga.name}: libros y orden de lectura`}>
+      {showArt ? <Link prefetch={prefetch} className="saga-card-art" href={sagaPath} aria-label={`Ver ${saga.name}: libros y orden de lectura`}>
         {saga.coverUrl && (!coverBooks || covers.length < 2) ? <EditorialImage className="saga-card-feature-cover" src={saga.coverUrl} alt="" width={200} height={300}
           sizes="(max-width: 600px) 150px, 200px" loading="lazy" /> : covers.length > 0 ? (
           <div className={`saga-card-covers saga-card-covers-${covers.length}`}>
@@ -60,9 +61,9 @@ export function SagaCard({ saga, stories, coverBooks, authorName, authors = [], 
         </span>
       </Link> : null}
       <div className="saga-card-body">
-        <Heading><Link className="saga-card-primary-link" href={sagaPath}>{saga.name}</Link></Heading>
+        <Heading><Link prefetch={prefetch} className="saga-card-primary-link" href={sagaPath}>{saga.name}</Link></Heading>
         {showAuthor && sagaAuthors.length > 0 ? <p className="saga-card-author">
-          {sagaAuthors.map((author, index) => <span key={author.id}>{index > 0 ? ", " : ""}{linkAuthors ? <Link href={`/autoras/${author.slug}`}>{author.name}</Link> : author.name}</span>)}
+          {sagaAuthors.map((author, index) => <span key={author.id}>{index > 0 ? ", " : ""}{linkAuthors ? <Link prefetch={prefetch} href={`/autoras/${author.slug}`}>{author.name}</Link> : author.name}</span>)}
           {otherAuthorNames.length > 0 ? `, ${otherAuthorNames.join(", ")}` : null}
         </p> : showAuthor && byline ? <p className="saga-card-author">{byline}</p> : null}
         {description ? <p className="saga-card-description">{description}</p> : null}
@@ -74,9 +75,9 @@ export function SagaCard({ saga, stories, coverBooks, authorName, authors = [], 
           </div>
         ) : null}
         {showLink || showDiscovery && orderedStories.length > 0 ? <div className="saga-card-actions">
-          {showLink ? <Link className="saga-card-link" href={sagaPath}>{linkLabel} {linkLabel === "Ver la saga" ? <span aria-hidden="true">→</span> : <LinkChevron />}</Link> : null}
+          {showLink ? <Link prefetch={prefetch} className="saga-card-link" href={sagaPath}>{linkLabel} {linkLabel === "Ver la saga" ? <span aria-hidden="true">→</span> : <LinkChevron />}</Link> : null}
           {showDiscovery && orderedStories.length > 0 ? <div className="saga-card-books">
-            {(firstBook ? [firstBook] : orderedStories.slice(0, 2)).map((story) => <Link className="saga-card-book" href={`/historias/${story.slug}`} key={story.id}>
+            {(firstBook ? [firstBook] : orderedStories.slice(0, 2)).map((story) => <Link prefetch={prefetch} className="saga-card-book" href={`/historias/${story.slug}`} key={story.id}>
               {story.coverUrl ? <span className="saga-card-book-art" aria-hidden="true"><EditorialImage className="saga-card-book-cover" src={story.coverUrl} alt="" width={36} height={54} sizes="36px" loading="lazy" /></span> : null}
               <span className="saga-card-book-copy">
                 <span className="saga-card-book-label">{firstBook ? "Por dónde empezar:" : "Libros disponibles en Batreads"}</span>

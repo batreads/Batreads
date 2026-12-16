@@ -279,7 +279,7 @@ export function StoriesCatalog({
 
       <div ref={resultsRef} className="stories-results-anchor" />
       {total > 0 ? <>
-        <StoryGrid stories={stories} authorNames={authorNames} />
+        <StoryGrid stories={stories} authorNames={authorNames} prefetch={false} />
         {pageCount > 1 ? <>
         <p className="stories-results-range">Mostrando {(page - 1) * STORIES_PER_PAGE + 1}–{Math.min(page * STORIES_PER_PAGE, total)} de {total}</p>
         <nav className="stories-pagination" aria-label="Paginación de libros">

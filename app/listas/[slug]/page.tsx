@@ -4,6 +4,8 @@ import { SeoContent } from "../../_components/seo-content";
 import { getAuthors, getSagas, getSeoPageBySlug, getSeoPages, getStories } from "@/lib/notion";
 import { brandedTitle, seoPageDescription } from "@/lib/seo-metadata";
 
+export const revalidate = 21600;
+
 type PageProps = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {

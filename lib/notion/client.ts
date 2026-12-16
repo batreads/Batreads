@@ -4,6 +4,23 @@ import type { NotionPage } from "./types";
 const NOTION_API = "https://api.notion.com/v1";
 const NOTION_VERSION = "2026-03-11";
 
+const editorialInterval = 6 * 60 * 60;
+const editorialRoutes = new Set([
+  "/", "/sitemap.xml", "/listas", "/listas/[slug]",
+  "/historias", "/historias/[slug]", "/historias/listado/consulta",
+  "/autoras", "/autoras/[slug]", "/autoras/listado/consulta",
+  "/sagas", "/sagas/[slug]", "/sagas/listado/consulta",
+]);
+const dailyRoutes = new Set(["/apoya", "/politica-de-cookies", "/condiciones-y-aviso-legal"]);
+
+// The shared not-found component fetches recommendations even on legal pages.
+// Its data must not shorten the ISR interval of the route being rendered.
+function notionRevalidateSeconds(route = "") {
+  if (editorialRoutes.has(route)) return editorialInterval;
+  if (dailyRoutes.has(route)) return 24 * 60 * 60;
+  return 3600;
+}
+
 export function getStoriesDataSourceId(): string {
   const id = process.env.NOTION_HISTORIAS_DATA_SOURCE_ID;
 
@@ -24,21 +41,18 @@ export async function notionRequest<T>(
     throw new Error("Falta NOTION_TOKEN para consultar Notion.");
   }
 
-  // Next also renders the root not-found boundary (including its Notion queries)
-  // into every RSC payload. Scope its TTL to the rendering route as well.
-  const route = workAsyncStorage.getStore()?.route;
-  const listing = route === "/historias" || route === "/autoras" || route === "/sagas";
+  const revalidate = notionRevalidateSeconds(workAsyncStorage.getStore()?.route);
   const requestOptions = {
     method: options.method ?? "GET",
     headers: {
       // Next keys the data cache by headers, but not by next.revalidate.
-      ...(listing ? { "X-Batreads-Cache": "first-page" } : {}),
+      ...(revalidate === editorialInterval ? {} : { "X-Batreads-Cache": String(revalidate) }),
       Authorization: `Bearer ${token}`,
       "Notion-Version": NOTION_VERSION,
       "Content-Type": "application/json",
     },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    next: { revalidate: listing ? 14400 : 3600 },
+    next: { revalidate },
   };
   let response = await fetch(`${NOTION_API}${path}`, requestOptions);
   for (let retry = 0; response.status === 429 && retry < 4; retry += 1) {

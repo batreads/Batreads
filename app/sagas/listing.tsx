@@ -79,6 +79,7 @@ export async function Listing({ query: currentSearchParams = {} }: { query?: Cat
             coverBooks={coversBySaga.get(saga.id) ?? []}
             stories={storiesBySaga.get(saga.id) ?? []}
             authors={authors}
+            prefetch={false}
             linkAuthors={false}
             showDiscovery
             showGenre={false}

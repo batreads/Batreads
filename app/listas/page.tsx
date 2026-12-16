@@ -8,6 +8,8 @@ import { websiteOpenGraph } from "@/lib/seo-metadata";
 import { siteUrl } from "@/lib/site-url";
 import styles from "./catalog.module.css";
 
+export const revalidate = 21600;
+
 export const metadata: Metadata = {
   title: "Listas de dark romance y libros recomendados | Batreads",
   description: "Descubre nuestras recomendaciones de dark romance y encuentra tu próxima lectura. Listas de libros seleccionados para ayudarte a elegir qué leer.",
@@ -83,7 +85,7 @@ export default async function ListasPage() {
       </header>
       {pages.length === 0 ? <p>Todavía no hay listas publicadas.</p> : (
         <ListCardGrid>{pages.map((page) => (
-          <ListCard page={page} stories={stories} headingLevel={2} key={page.id} />
+          <ListCard page={page} stories={stories} headingLevel={2} prefetch={false} key={page.id} />
         ))}</ListCardGrid>
       )}
       <section className={styles.exploration} aria-labelledby="lists-exploration-title">

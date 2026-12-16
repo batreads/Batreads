@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "../_components/breadcrumbs";
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: "Condiciones y aviso legal · Batreads",
   description: "Información sobre Batreads, un proyecto personal sin actividad económica, y sus condiciones de uso.",

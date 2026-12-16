@@ -9,6 +9,8 @@ import { getAuthors, getSeoPages, getStories } from "@/lib/notion";
 import { matchesMood, moods } from "@/lib/moods";
 import { recentStories } from "@/lib/notion/recent-stories";
 
+export const revalidate = 21600;
+
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };

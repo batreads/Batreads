@@ -14,6 +14,8 @@ import { sagaReadingOrder } from "@/lib/saga-reading-order";
 import { siteUrl } from "@/lib/site-url";
 import "./saga.css";
 
+export const revalidate = 21600;
+
 type PageProps = { params: Promise<{ slug: string }> };
 
 function paragraphs(value: string): string[] {

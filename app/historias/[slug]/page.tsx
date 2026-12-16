@@ -15,6 +15,8 @@ import { EditorialImage } from "../../_components/editorial-image";
 import { websiteOpenGraph } from "@/lib/seo-metadata";
 import { storySeriesContext } from "@/lib/story-series-context";
 
+export const revalidate = 21600;
+
 type PageProps = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {

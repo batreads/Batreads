@@ -39,12 +39,12 @@ export function SiteFooter() {
           <nav className="site-footer-nav" aria-label="Explorar Batreads">
             <h2>Explora</h2>
             {exploreLinks.map(({ label, href }) => <Link href={href} key={href}>{label}</Link>)}
-            <Link href="/apoya">Apoya Batreads</Link>
+            <Link href="/apoya" prefetch={false}>Apoya Batreads</Link>
           </nav>
           <nav className="site-footer-nav" aria-label="Información legal">
             <h2>Información</h2>
-            <Link href="/condiciones-y-aviso-legal">Condiciones y aviso legal</Link>
-            <Link href="/politica-de-cookies">Política de cookies</Link>
+            <Link href="/condiciones-y-aviso-legal" prefetch={false}>Condiciones y aviso legal</Link>
+            <Link href="/politica-de-cookies" prefetch={false}>Política de cookies</Link>
             <CookiePreferencesButton />
           </nav>
         </div>

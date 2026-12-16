@@ -1,12 +1,27 @@
 import { readFileSync } from "node:fs";
 
-// Check the effective ISR interval, including fetches in shared layouts and boundaries.
+// Check effective ISR intervals, including fetches in shared layouts and boundaries.
 const { routes } = JSON.parse(readFileSync(".next/prerender-manifest.json", "utf8"));
-for (const path of ["/historias", "/autoras", "/sagas"]) {
+const catalogs = ["/historias", "/autoras", "/sagas", "/listas"];
+
+function checkInterval(path, seconds) {
   const ttl = routes[path]?.initialRevalidateSeconds;
-  if (ttl !== 14400) {
-    throw new Error(`${path} debe usar ISR de 14400 s. Valor obtenido: ${ttl}`);
+  if (ttl !== seconds) {
+    throw new Error(`${path} debe usar ISR de ${seconds} s. Valor obtenido: ${ttl}`);
   }
+}
+
+for (const path of ["/", "/sitemap.xml", ...catalogs]) checkInterval(path, 21600);
+for (const path of ["/apoya", "/politica-de-cookies", "/condiciones-y-aviso-legal"]) {
+  checkInterval(path, 86400);
+}
+
+const detailRoutes = new Set(catalogs.map((path) => `${path}/[slug]`));
+for (const [path, entry] of Object.entries(routes)) {
+  if (detailRoutes.has(entry.srcRoute)) checkInterval(path, 21600);
+}
+
+for (const path of ["/historias", "/autoras", "/sagas"]) {
   if (routes[`${path}/listado/consulta`]) {
     throw new Error(`Las consultas de ${path} deben ser dinámicas`);
   }
