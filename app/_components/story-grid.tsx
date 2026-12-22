@@ -65,7 +65,7 @@ export function StoryGrid({
               ) : null}
               {showActions ? <nav className="books-like-hero-actions story-card-actions" aria-label={`Explorar ${story.title}`}>
                 <Link prefetch={prefetch} href={`/historias/${story.slug}`}>Ver ficha del libro</Link>
-                {story.amazonUrl ? <a className="books-like-amazon" href={story.amazonUrl}
+                {story.amazonUrl ? <a className="books-like-amazon" href={story.amazonUrl} data-amazon-placement="tarjeta" data-amazon-book={story.title}
                   target="_blank" rel="sponsored noopener noreferrer">Ver en Amazon <span aria-hidden="true">↗</span></a> : null}
               </nav> : null}
             </div>

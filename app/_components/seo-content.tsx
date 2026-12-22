@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AuthorIndex } from "./author-index";
 import { Breadcrumbs } from "./breadcrumbs";
-import { EditorialListContent, editorialIndex } from "./editorial-list-content";
+import { EditorialListContent, editorialIndex, readingChoices } from "./editorial-list-content";
 import { EditorialImage } from "./editorial-image";
 import { StoryGrid } from "./story-grid";
 import { getEditorialBlocks, getSeoPages, storiesForSeoPage, type Author, type Saga, type SeoPage, type Story } from "@/lib/notion";
@@ -57,6 +57,7 @@ export async function SeoContent({
   const heroBlocks = booksLike ? editorialBlocks.slice(0, introEnd) : [];
   const contentBlocks = booksLike ? editorialBlocks.slice(introEnd) : editorialBlocks;
 
+  const choices = booksLike ? readingChoices(page.path, contentBlocks, stories, notionPathsById) : [];
   const indexItems = [
     ...(editorialBlocks.length > 0 ? editorialIndex(contentBlocks, booksLike, relatedStories.length > 0) : []),
     ...(editorialBlocks.length === 0 && !booksLike && page.intro ? [{ id: "introduccion", title: "Introducción" }] : []),
@@ -75,11 +76,21 @@ export async function SeoContent({
           {booksLike ? (page.topic ? <p className="eyebrow">{page.topic}</p> : null) : <p className="eyebrow">Lista editorial</p>}
           <h1>{page.heading}</h1>
           {!booksLike && (page.summary || page.description) ? <p>{page.summary || page.description}</p> : null}
+          {choices.length > 0 ? (
+            <nav className="reading-choices" aria-label="Elige tu próxima lectura">
+              {choices.map(({ label, story, id }) => (
+                <div key={id}>
+                  <a href={`#seccion-${id}`}><span>{label}</span><span aria-hidden="true">↓</span></a>
+                  <Link href={`/historias/${story.slug}`}><span>Ver ficha de {story.title}</span><span aria-hidden="true">→</span></Link>
+                </div>
+              ))}
+            </nav>
+          ) : null}
           {heroBlocks.length > 0 ? <EditorialListContent blocks={heroBlocks} stories={relatedStories} authorNames={authorNames} booksLike notionPathsById={notionPathsById} />
             : booksLike && page.intro ? <div className="books-like-hero-intro">{paragraphs(page.intro)}</div> : null}
-          {mainStory ? <nav className="books-like-hero-actions" aria-label={`Explorar ${mainStory.title}`}>
-            <Link href={`/historias/${mainStory.slug}`}>Ver ficha del libro</Link>
-            {mainStory.amazonUrl ? <a className="books-like-amazon" href={mainStory.amazonUrl}
+          {mainStory ? <nav className={choices.length ? "reading-original" : "books-like-hero-actions"} aria-label={`Explorar ${mainStory.title}`}>
+            <Link href={`/historias/${mainStory.slug}`}>{choices.length ? `Ver ficha de ${mainStory.title}` : "Ver ficha del libro"}</Link>
+            {mainStory.amazonUrl ? <a className="books-like-amazon" href={mainStory.amazonUrl} data-amazon-placement="cabecera" data-amazon-book={mainStory.title}
               target="_blank" rel="sponsored noopener noreferrer">Ver en Amazon <span aria-hidden="true">↗</span></a> : null}
           </nav> : null}
         </div>

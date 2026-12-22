@@ -99,14 +99,16 @@ export default async function HistoriaPage({
   );
   const wattpadUrl = story.officialUrl && /^https?:\/\/(?:www\.)?wattpad\.com(?:\/|$)/i.test(story.officialUrl)
     ? story.officialUrl : null;
+  const purchaseAfterFit = Boolean(story.amazonUrl && story.idealFor &&
+    ["a-oscuras", "el-olvido-mas-dulce-danielle-lori"].includes(story.slug));
   const heroActions = (story.amazonUrl || wattpadUrl) ? (
     <div className="story-hero-actions">
       {story.amazonUrl ? (
-        <a className="story-hero-action story-hero-action-primary" href={story.amazonUrl} rel="sponsored noopener noreferrer" target="_blank">
+        <a className="story-hero-action story-hero-action-primary" href={story.amazonUrl} data-amazon-placement="cabecera" data-amazon-book={story.title} rel="sponsored noopener noreferrer" target="_blank">
           Comprar en Amazon
         </a>
       ) : null}
-      {wattpadUrl ? (
+      {wattpadUrl && !purchaseAfterFit ? (
         <a className={`story-hero-action ${story.amazonUrl ? "story-hero-action-secondary" : "story-hero-action-primary"}`} href={wattpadUrl} rel="noopener noreferrer" target="_blank">
           Leer en Wattpad
         </a>
@@ -137,8 +139,7 @@ export default async function HistoriaPage({
                 sizes="(max-width: 640px) 132px, 180px" loading="eager" fetchPriority="high" />
               {heroTopline ? <div className="story-cover-topline">{heroTopline}</div> : null}
             </div>
-            {heroActions}
-            {kuNotice}
+            {!purchaseAfterFit ? <>{heroActions}{kuNotice}</> : null}
           </div>
         ) : null}
       </aside>
@@ -162,11 +163,12 @@ export default async function HistoriaPage({
           </div>
           {heroTopline}
           {(story.hook || story.synopsis) ? <p className="story-hero-hook">{story.hook || story.synopsis}</p> : null}
-          {!story.coverUrl ? <>{heroActions}{kuNotice}</> : null}
+          {!story.coverUrl && !purchaseAfterFit ? <>{heroActions}{kuNotice}</> : null}
         </div>
+        {purchaseAfterFit ? <div className="story-fit-purchase">{heroActions}{kuNotice}</div> : null}
       </header>
 
-      {heroActions ? <div className="story-mobile-purchase">{heroActions}{kuNotice}</div> : null}
+      {heroActions && !purchaseAfterFit ? <div className="story-mobile-purchase">{heroActions}{kuNotice}</div> : null}
 
       <section className="story-section story-intensity" aria-labelledby="story-intensity-title">
         <h2 id="story-intensity-title">Intensidad de la historia</h2>
@@ -184,7 +186,17 @@ export default async function HistoriaPage({
       {story.synopsis ? <section className="story-section"><h2>{story.slug === "a-oscuras" ? "¿De qué trata A oscuras?" : "La historia"}</h2>{paragraphs(story.synopsis)}</section> : null}
 
       <div className="story-columns">
-        {story.idealFor ? <section className="story-section"><h2><span className="story-fit-icon" aria-hidden="true">✓</span>Es para ti</h2>{paragraphs(story.idealFor)}</section> : null}
+        {story.idealFor ? <section className="story-section"><h2><span className="story-fit-icon" aria-hidden="true">✓</span>Es para ti</h2>{paragraphs(story.idealFor)}
+          {purchaseAfterFit && story.amazonUrl ? (
+            <div className="story-hero-actions">
+              <a className="story-hero-action story-hero-action-primary" href={story.amazonUrl}
+                data-amazon-placement="despues_es_para_ti" data-amazon-book={story.title}
+                rel="sponsored noopener noreferrer" target="_blank">
+                <span>Ver {story.title} en Amazon</span><span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          ) : null}
+        </section> : null}
         {story.avoidIf ? <section className="story-section"><h2><span className="story-fit-icon story-fit-icon-avoid" aria-hidden="true">×</span>Evita si</h2>{paragraphs(story.avoidIf)}</section> : null}
       </div>
 
@@ -205,7 +217,7 @@ export default async function HistoriaPage({
           {story.format.length ? <div><dt>Formatos</dt><dd>{story.format.join(", ")}</dd></div> : null}
         </dl>
         {wattpadUrl ? <p><a href={wattpadUrl} rel="noopener noreferrer" target="_blank">Leer en Wattpad ↗</a></p> : null}
-        {story.amazonUrl ? <p><a href={story.amazonUrl} rel="sponsored noopener noreferrer" target="_blank">Ver en Amazon ↗</a></p> : null}
+        {story.amazonUrl && !purchaseAfterFit ? <p><a href={story.amazonUrl} data-amazon-placement="pie" data-amazon-book={story.title} rel="sponsored noopener noreferrer" target="_blank">Ver en Amazon ↗</a></p> : null}
         </div>
       </details>
 

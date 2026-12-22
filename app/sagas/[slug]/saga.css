@@ -178,3 +178,27 @@
 .saga-page .saga-intro-section strong,
 .saga-page .saga-order-explainer strong,
 .saga-page .saga-faq-item p strong { font-weight: 600; }
+
+.saga-book .saga-book-amazon {
+  width: min(100%, 200px);
+  min-height: 44px;
+  padding: 6px;
+  gap: 6px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (max-width: 360px) {
+  .saga-book .saga-book-amazon { min-height: 56px; }
+}
+
+@media (min-width: 851px) {
+  .saga-book-copy:has(.saga-book-amazon) {
+    display: flex;
+    flex-direction: column;
+  }
+  .saga-book-copy:has(.saga-book-amazon) .saga-actions {
+    margin-top: auto;
+    padding-top: 17px;
+  }
+}

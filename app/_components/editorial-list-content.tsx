@@ -132,6 +132,42 @@ function visibleEditorialSections(blocks: EditorialBlock[], booksLike: boolean) 
     : blocks);
 }
 
+export function readingChoices(path: string, blocks: EditorialBlock[], stories: Story[], paths: Record<string, string>) {
+  const sections = visibleEditorialSections(blocks, true);
+  if (path === "/listas/libros-parecidos-a-a-oscuras") {
+    const routes = [
+      { label: "Quiero acecho", heading: /stalker|acecho/i },
+      { label: "Quiero humor negro", heading: /humor negro/i },
+    ];
+    return routes.flatMap(({ label, heading }) => {
+      const section = sections.find(item => item.title && heading.test(item.title));
+      if (!section) return [];
+      for (const block of section.blocks) {
+        const parts = block.type === "table" ? block.richRows.flat(2) : "richText" in block ? block.richText : [];
+        for (const part of parts) {
+          const href = publicHref(part.href, paths);
+          const story = stories.find(item => href === `/historias/${item.slug}`);
+          if (story) return [{ label, story, id: section.id }];
+        }
+      }
+      return [];
+    });
+  }
+  if (path === "/listas/libros-parecidos-a-comeras-flores") {
+    const table = blocks.find(block => block.type === "table");
+    if (!table || table.type !== "table") return [];
+    return table.richRows.flatMap((row, index) => {
+      const label = table.rows[index]?.[0]?.trim();
+      const links = row.flat().map(part => publicHref(part.href, paths));
+      const story = stories.find(item => links.includes(`/historias/${item.slug}`));
+      if (!story || !label) return [];
+      const section = sections.find(item => item.title?.startsWith(story.title + ":"));
+      return section ? [{ label, story, id: section.id }] : [];
+    }).slice(0, 3);
+  }
+  return [];
+}
+
 export function editorialIndex(blocks: EditorialBlock[], booksLike = true, hasStories = false) {
   const sections = visibleEditorialSections(blocks, booksLike);
   const chooserIndex = sections.findIndex((section) => section.title?.startsWith("Encuentra el "));

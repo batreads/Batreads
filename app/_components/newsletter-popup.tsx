@@ -3,17 +3,17 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  isNewsletterPage, isNewsletterPaused, newsletterDelay, newsletterPauseUntil, newsletterUrl, pauseKey,
+  isNewsletterPage, isNewsletterPaused, newsletterDelay, newsletterPauseUntil, newsletterCampaign, newsletterHref, pauseKey,
 } from "@/lib/newsletter";
 import "./newsletter-popup.css";
 
 type Placement = "popup" | "footer";
 let fallbackUntil = 0;
 
-function track(action: "view" | "dismiss" | "click", placement: Placement) {
+function track(action: "view" | "dismiss" | "click", placement: Placement, destination?: "read" | "subscribe") {
   // SiteNotices only initializes GA4 after consent on the production domain.
   const analytics = window as Window & { gtag?: (...args: unknown[]) => void };
-  analytics.gtag?.("event", "newsletter_" + action, { placement });
+  analytics.gtag?.("event", "newsletter_" + action, { placement, ...(destination && { destination, page_path: location.pathname }) });
 }
 
 function pause(action: "dismiss" | "click") {
@@ -34,23 +34,29 @@ function paused() {
 }
 
 export function NewsletterLink({ placement, onFollow }: { placement: Placement; onFollow?: () => void }) {
-  const label = placement === "popup" ? "Quiero recibir recomendaciones" : "Suscríbete a la newsletter";
-  return (
-    <a
-      className="site-footer-newsletter-cta"
-      href={newsletterUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={label + " (abre Substack en una pestaña nueva)"}
-      onClick={() => {
-        pause("click");
-        onFollow?.();
-        track("click", placement);
-      }}
-    >
-      {label} <span aria-hidden="true">↗</span>
-    </a>
-  );
+  const path = usePathname();
+  const trial = placement === "footer" && newsletterCampaign(path);
+
+  function link(action: "read" | "subscribe", label: string, secondary = false) {
+    return (
+      <a className={secondary ? "newsletter-secondary" : "site-footer-newsletter-cta"}
+        href={newsletterHref(path, placement, action)}
+        target="_blank" rel="noopener noreferrer"
+        aria-label={label + " (abre Substack en una pestaña nueva)"}
+        onClick={() => {
+          pause("click");
+          onFollow?.();
+          track("click", placement, action);
+        }}>
+        {label} <span aria-hidden="true">↗</span>
+      </a>
+    );
+  }
+
+  return <>
+    {trial ? link("read", "Lee la última edición") : null}
+    {link("subscribe", placement === "popup" ? "Quiero recibir recomendaciones" : "Suscríbete a la newsletter", Boolean(trial))}
+  </>;
 }
 
 export function NewsletterPopup({ cookiesVisible }: { cookiesVisible: boolean }) {

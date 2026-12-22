@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : { title: "Saga no encontrada · Batreads" };
 }
 
-function SagaBook({ story, number, title }: { story: (Pick<Story, "title" | "coverUrl" | "hook" | "subgenres" | "tropes" | "amazonUrl"> & { slug: string | null }) | null; number: number; title?: string }) {
+function SagaBook({ story, number, title, namedCta }: { namedCta: boolean; story: (Pick<Story, "title" | "coverUrl" | "hook" | "subgenres" | "tropes" | "amazonUrl"> & { slug: string | null }) | null; number: number; title?: string }) {
   if (!story) return (
     <article className="saga-book saga-book-pending">
       <div className="saga-book-art saga-book-art-pending" aria-hidden="true">
@@ -76,7 +76,7 @@ function SagaBook({ story, number, title }: { story: (Pick<Story, "title" | "cov
         ) : null}
         <div className="saga-actions">
           {href ? <Link className="saga-button saga-button-primary" href={href}>Ver ficha <span aria-hidden="true">→</span></Link> : null}
-          {story.amazonUrl ? <a className="saga-button" href={story.amazonUrl} target="_blank" rel="noopener noreferrer">Amazon <span aria-hidden="true">↗</span></a> : null}
+          {story.amazonUrl ? <a className={namedCta ? "saga-button saga-book-amazon" : "saga-button"} href={story.amazonUrl} data-amazon-placement="tarjeta" data-amazon-book={story.title} target="_blank" rel="noopener noreferrer">{namedCta ? `Ver ${story.title} en Amazon` : "Amazon"} <span aria-hidden="true">↗</span></a> : null}
         </div>
       </div>
     </article>
@@ -106,6 +106,7 @@ export default async function SagaPage({ params }: PageProps) {
     ...book, slug: publishedSlugs.get(book.id) ?? null,
   })));
   const isEdgeOfDarkness = saga.slug === "al-filo-de-la-oscuridad-leigh-rivers";
+  const namedCta = saga.slug === "la-telarana-del-silencio";
   const firstBook = bookSlots[0]?.story;
   const total = bookSlots.length;
   const hasProgress = total > 0 && sagaStories.length > 0 && sagaStories.length <= total;
@@ -158,7 +159,7 @@ export default async function SagaPage({ params }: PageProps) {
             {saga.bookRelationship ? <li><img src="/icons/hero-ku.svg" alt="" width="14" height="14" />{saga.bookRelationship}</li> : null}
           </ul>
           <div className="saga-actions">
-            {firstBook?.amazonUrl ? <a className="saga-button saga-button-primary" href={firstBook.amazonUrl} target="_blank" rel="noopener noreferrer" aria-label={`Ver en Amazon: ${firstBook.title} (abre en una pestaña nueva)`}>Ver en Amazon <span aria-hidden="true">↗</span></a> : null}
+            {firstBook?.amazonUrl ? <a className="saga-button saga-button-primary" href={firstBook.amazonUrl} data-amazon-placement="cabecera" data-amazon-book={firstBook.title} target="_blank" rel="noopener noreferrer" aria-label={namedCta ? undefined : `Ver en Amazon: ${firstBook.title} (abre en una pestaña nueva)`}>{namedCta ? `Ver ${firstBook.title} en Amazon` : "Ver en Amazon"} <span aria-hidden="true">↗</span></a> : null}
             {bookSlots.length > 0 ? <a className="saga-button" href="#orden">Ver orden de lectura <span aria-hidden="true">↓</span></a> : null}
           </div>
         </div>
@@ -198,7 +199,7 @@ export default async function SagaPage({ params }: PageProps) {
               </table>
             </div> : null}
             {hasProgress ? <div className="saga-progress" aria-label={`${sagaStories.length} de ${total} fichas disponibles en Batreads`}><strong>{sagaStories.length}<span> / {total}</span></strong><span>fichas disponibles en Batreads</span><div className="saga-progress-track"><span style={{ width: `${Math.min(100, sagaStories.length / total * 100)}%` }} /></div></div> : null}
-            <div className="saga-books" id="libros">{bookSlots.map(({ story, title, position }) => <SagaBook key={position} story={story} number={position} title={title ?? undefined} />)}</div>
+            <div className="saga-books" id="libros">{bookSlots.map(({ story, title, position }) => <SagaBook namedCta={namedCta} key={position} story={story} number={position} title={title ?? undefined} />)}</div>
           </section>
       ) : null}
 

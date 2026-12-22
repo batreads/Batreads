@@ -105,6 +105,7 @@ export default async function AutoraPage({ params }: PageProps) {
   ]);
   const relatedStoryIds = new Set(author.storyIds);
   const authorStories = sortByReadingGuide(stories.filter((story) => relatedStoryIds.has(story.id)), editorialBlocks);
+  const singleCatalogLink = author.slug === "rina-kent" && authorStories.length > 0;
   const startingBook = authorStartingBook(author, authorStories);
   const startingSaga = startingBook ? sagas.find(saga => saga.id === startingBook.story.sagaId) : null;
   // The main sequence can exclude complementary books counted in the saga universe.
@@ -178,7 +179,7 @@ export default async function AutoraPage({ params }: PageProps) {
             <h2 id="author-stories-title">Libros de {author.name}</h2>
           </div>
           <div className="author-section-actions">
-            {amazonUrl ? <a href={amazonUrl} target="_blank" rel="noopener noreferrer">Ver libros en Amazon ↗</a> : null}
+            {amazonUrl ? <a href={amazonUrl} data-amazon-placement="libros" target="_blank" rel="noopener noreferrer">Ver libros en Amazon ↗</a> : null}
           </div>
         </div>
         <StoryGrid stories={authorStories} authorNames={{ [author.id]: author.name }} headingLevel={3} />
@@ -188,7 +189,7 @@ export default async function AutoraPage({ params }: PageProps) {
         <section className="story-section author-sagas" aria-labelledby="author-sagas-title">
           <div className="author-section-heading">
             <h2 id="author-sagas-title">{authorSagas.length && relatedListsForAuthor.length ? "Sagas y listas relacionadas" : authorSagas.length ? "Sagas" : "Listas relacionadas"}</h2>
-            {amazonUrl ? <div className="author-section-actions"><a href={amazonUrl} target="_blank" rel="noopener noreferrer">Ver libros en Amazon ↗</a></div> : null}
+            {amazonUrl && !singleCatalogLink ? <div className="author-section-actions"><a href={amazonUrl} data-amazon-placement="sagas" target="_blank" rel="noopener noreferrer">Ver libros en Amazon ↗</a></div> : null}
           </div>
           <div className="author-related-grid">
             {authorSagas.map((saga) => {
@@ -216,12 +217,12 @@ export default async function AutoraPage({ params }: PageProps) {
       {author.bio || socials.some(([, url]) => externalUrl(url)) ? (
         <section className="story-section author-about" aria-labelledby="author-about-title">
           <h2 id="author-about-title">Sobre {author.name}</h2>
-          {amazonUrl ? <div className="author-about-cta author-socials"><a className="author-amazon-cta" href={amazonUrl} target="_blank" rel="noopener noreferrer">Ver libros en Amazon ↗</a></div> : null}
+          {amazonUrl && !singleCatalogLink ? <div className="author-about-cta author-socials"><a className="author-amazon-cta" href={amazonUrl} data-amazon-placement="biografia" target="_blank" rel="noopener noreferrer">Ver libros en Amazon ↗</a></div> : null}
           <div className="author-biography">
             {author.bio ? <p className="author-bio">{author.bio}</p> : null}
 
           </div>
-          {facts.length > 0 || amazonUrl || socials.some(([, url]) => externalUrl(url)) ? (
+          {facts.length > 0 || (amazonUrl && !singleCatalogLink) || socials.some(([, url]) => externalUrl(url)) ? (
             <aside className="author-facts" aria-label={`Ficha de ${author.name}`}>
               {facts.map(([label, value]) => <div className="author-fact" key={label}><span>{label}</span><strong>{value}</strong></div>)}
             {socials.some(([, url]) => externalUrl(url)) ? <nav className="author-profile-links" aria-label={`Redes y web de ${author.name}`}>

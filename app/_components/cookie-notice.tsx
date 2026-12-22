@@ -1,5 +1,6 @@
 "use client";
 
+import { trackAmazon } from "./amazon-tracking";
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { NewsletterPopup } from "./newsletter-popup";
@@ -12,6 +13,7 @@ const ANALYTICS_HOST = "www.batreads.com";
 export const OPEN_COOKIE_PREFERENCES = "batreads:open-cookie-preferences";
 
 let analyticsStarted = false;
+let stopAmazonTracking: (() => void) | undefined;
 
 type CookieChoice = "accepted" | "rejected";
 type SavedPreference = {
@@ -68,6 +70,7 @@ function startAnalytics() {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
   document.head.appendChild(script);
+  stopAmazonTracking = trackAmazon(analyticsWindow.gtag);
 }
 
 function clearAnalyticsCookies() {
@@ -118,6 +121,7 @@ export function SiteNotices() {
     setVisible(false);
     if (choice === "accepted") startAnalytics();
     if (choice === "rejected") {
+      stopAmazonTracking?.();
       if (analyticsWasActive) {
         (window as AnalyticsWindow).gtag?.("consent", "update", { analytics_storage: "denied" });
       }
