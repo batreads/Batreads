@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const [stories, authors, seoPages] = await Promise.all([getStories(), getAuthors(), getSeoPages()]);
-  const availableMoods = moods.filter((mood) => stories.some((story) => matchesMood(story, mood)));
+  const availableMoods = moods.map(mood => ({ ...mood, total: stories.filter(story => matchesMood(story, mood)).length })).filter(mood => mood.total > 0);
   const latestStories = recentStories(stories, 10);
   const authorNames = Object.fromEntries(authors.map((author) => [author.id, author.name]));
   const featuredAuthors = ["leigh-rivers", "rina-kent", "harley-laroux", "hd-carlton"]

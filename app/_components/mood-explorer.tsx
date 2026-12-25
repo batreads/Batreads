@@ -5,7 +5,7 @@ import { useId, useRef } from "react";
 import { CarouselControls } from "./carousel-controls";
 import type { Mood } from "@/lib/moods";
 
-export function MoodExplorer({ moods }: { moods: Mood[] }) {
+export function MoodExplorer({ moods }: { moods: (Mood & { total: number })[] }) {
   const track = useRef<HTMLDivElement>(null);
   const trackId = useId();
   if (moods.length === 0) return null;
@@ -26,8 +26,8 @@ export function MoodExplorer({ moods }: { moods: Mood[] }) {
           y avisos de contenido. Elige un mood y encuentra tu próxima lectura.
         </p>
         <div className="home-moods-grid" id={trackId} ref={track} role="region" aria-label="Moods de lectura" tabIndex={0}>
-          {moods.map(({ slug, label }) => (
-            <a className="home-mood-card" href={`/historias?mood=${slug}`} key={slug}>
+          {moods.map(({ slug, label, total }) => (
+            <a data-mood-total={total} className="home-mood-card" href={`/historias?mood=${slug}`} key={slug}>
               <span className="home-mood-card-media">
                 <Image src={`/images/moods/${slug}.png`} alt="" fill sizes="(max-width: 640px) 144px, 160px" />
               </span>

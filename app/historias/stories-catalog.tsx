@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { rememberFilter } from "../_components/navigation-tracking";
 import { StoryGrid } from "../_components/story-grid";
 import type { Story } from "@/lib/notion";
 import { filterKeys, sortLabels, STORIES_PER_PAGE, type FilterDefinition, type FilterKey, type SortKey } from "@/lib/story-catalog";
@@ -142,6 +143,11 @@ export function StoriesCatalog({
     params.delete("page");
     const query = params.toString();
     const href = `/historias${query ? `?${query}` : ""}`;
+    const previous = new URLSearchParams(window.location.search);
+    const changed = [...filterKeys, "wattpad", "kindle-unlimited", "trope", "mood"].filter(key =>
+      JSON.stringify(previous.getAll(key)) !== JSON.stringify(params.getAll(key))
+    );
+    if (changed.length) rememberFilter(href, changed.join(","));
     rememberNavigation(href, false);
     window.location.assign(href);
   }
@@ -209,7 +215,7 @@ export function StoriesCatalog({
 
       <section className="stories-filter-shell" aria-label="Filtros de libros">
         <div className="stories-results-bar stories-catalog-toolbar">
-          <p role="status">{total} {total === 1 ? "libro" : "libros"}{activeCount > 0 || hasMood ? (total === 1 ? " encontrado" : " encontrados") : " para explorar"}</p>
+          <p data-catalog-total={total} role="status">{total} {total === 1 ? "libro" : "libros"}{activeCount > 0 || hasMood ? (total === 1 ? " encontrado" : " encontrados") : " para explorar"}</p>
         <label><select aria-label="Ordenar libros" value={sort} onChange={(event) => updateUrl((params) => {
           if (event.target.value === "recommended") params.delete("sort");
           else params.set("sort", event.target.value);

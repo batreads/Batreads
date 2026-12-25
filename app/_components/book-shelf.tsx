@@ -19,7 +19,7 @@ export function BookShelf({ stories, label, heading, bookTitleAsHeading = false,
   const id = useId();
   const Title = bookTitleAsHeading ? "h3" : "span";
   return (
-    <div className="book-carousel" role="region" aria-roledescription="carrusel" aria-label={label}>
+    <div data-related-books={stories.some(book => book.reasons?.length) || undefined} className="book-carousel" role="region" aria-roledescription="carrusel" aria-label={label}>
     <div className="book-carousel-toolbar">
       {heading}
       <div className="book-carousel-controls">
