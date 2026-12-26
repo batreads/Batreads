@@ -35,6 +35,8 @@ const queryPagesForRender = cache(async (
   const filter = JSON.parse(filterKey) as Record<string, unknown> | null;
   const sorts = JSON.parse(sortsKey) as { property: string; direction: "ascending" | "descending" }[] | null;
   const pages: NotionPage[] = [];
+  // Reviews and synopses make a 100-story response exceed Next's 2 MiB fetch cache.
+  const pageSize = source === "HISTORIAS" ? 50 : 100;
   let cursor: string | null = null;
 
   do {
@@ -42,7 +44,7 @@ const queryPagesForRender = cache(async (
       `/data_sources/${dataSourceId(source)}/query`,
       {
         method: "POST",
-        body: { page_size: 100, ...(filter ? { filter } : {}), ...(sorts ? { sorts } : {}), ...(cursor ? { start_cursor: cursor } : {}) },
+        body: { page_size: pageSize, ...(filter ? { filter } : {}), ...(sorts ? { sorts } : {}), ...(cursor ? { start_cursor: cursor } : {}) },
       },
     );
     if (response.object !== "list" || !Array.isArray(response.results)) {

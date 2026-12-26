@@ -5,6 +5,8 @@ import { storyQueryKeys } from "./lib/catalog-params";
 // One rule per key: multiple conditions on a single rule would require every filter.
 const catalogs = ["historias", "autoras", "sagas"];
 const nextConfig: NextConfig = {
+  // Each page can query several Notion sources. Avoid bursts of eight pages per worker.
+  experimental: { staticGenerationMaxConcurrency: 1 },
   allowedDevOrigins: ["127.0.0.1"],
   rewrites() {
     return {

@@ -1,13 +1,11 @@
 import { cache } from "react";
-import { isNotionPage, notionRequest } from "./client";
 import {
   filterValues,
   isPublishedStoryPage,
   mapNotionPageToStory,
   notionSlugForWebSlug,
 } from "./mapper";
-import { getNotionPageTitle, validSlug } from "./properties";
-import { number, relationIds, select, tags, text, url } from "./properties";
+import { getNotionPageTitle, number, relationIds, select, tags, text, url, validSlug } from "./properties";
 import { imageSource } from "./image-source";
 import { queryPages } from "./query";
 import type { Story } from "./types";
@@ -51,11 +49,17 @@ export async function getSagaBooks(sagaId: string) {
     }));
 }
 
+// Detail pages also render recommendations. Reuse the same cached query for both
+// instead of requesting each slug and its saga separately during prerendering.
+function publishedStoryPages() {
+  return queryPages("HISTORIAS", publicationFilter, [
+    { property: "Fecha publicación en Batreads", direction: "descending" },
+  ]);
+}
+
 export const getStories = cache(async (): Promise<Story[]> => {
   const [pages, authors, sagas] = await Promise.all([
-    queryPages("HISTORIAS", publicationFilter, [
-      { property: "Fecha publicación en Batreads", direction: "descending" },
-    ]),
+    publishedStoryPages(),
     queryPages("AUTORAS"),
     queryPages("SAGAS"),
   ]);
@@ -74,9 +78,8 @@ export async function getStoryBySlug(slug: string) {
   if (!validSlug(slug)) return null;
 
   const notionSlug = notionSlugForWebSlug(slug);
-  const pages = (await queryPages("HISTORIAS", {
-      and: [...publicationFilter.and, { property: "Slug", rich_text: { equals: notionSlug } }],
-  })).filter(isPublishedStoryPage);
+  const pages = (await publishedStoryPages()).filter((page) =>
+    text(page, "Slug") === notionSlug && isPublishedStoryPage(page));
 
   if (pages.length === 0) return null;
   if (pages.length > 1) throw new Error(`Slug duplicado en Notion: ${notionSlug}`);
@@ -84,9 +87,9 @@ export async function getStoryBySlug(slug: string) {
   const story = mapNotionPageToStory(pages[0]);
 
   const authorIds = relationIds(pages[0], "Autora");
-  const [authorPages, saga] = await Promise.all([
+  const [authorPages, sagaPages] = await Promise.all([
     authorIds.length ? queryPages("AUTORAS") : [],
-    story.sagaId ? notionRequest<unknown>(`/pages/${story.sagaId}`) : null,
+    story.sagaId ? queryPages("SAGAS") : [],
   ]);
   const names = new Map(authorPages.map((page) => [page.id, getNotionPageTitle(page)]));
   const credits = authorIds.flatMap((id) => {
@@ -94,6 +97,7 @@ export async function getStoryBySlug(slug: string) {
     return name ? [{ id, name }] : [];
   });
   story.authorName = credits.map(({ name }) => name).join(", ") || null;
-  if (isNotionPage(saga)) story.sagaName = getNotionPageTitle(saga);
+  const saga = sagaPages.find(({ id }) => id === story.sagaId);
+  if (saga) story.sagaName = getNotionPageTitle(saga);
   return { ...story, credits };
 }

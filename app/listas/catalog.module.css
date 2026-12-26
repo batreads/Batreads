@@ -1,84 +1,297 @@
+.catalog:global(.list-index-page) {
+  padding-block: 24px 64px;
+}
+
 .catalog:global(.list-index-page) :global(.breadcrumbs) {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .catalog:global(.list-index-page) :global(.page-heading) {
-  margin-bottom: 36px;
+  margin-bottom: 12px;
   padding-bottom: 0;
   border-bottom: 0;
 }
 
-.catalog:global(.list-index-page) :global(.eyebrow) {
-  color: var(--page-accent);
-  font-size: .8rem;
-}
-
 .catalog:global(.list-index-page) :global(.page-heading) h1 {
-  margin: 0 0 12px;
-  font-size: clamp(40px, 4.5vw, 48px);
+  margin: 0;
+  font-size: clamp(36px, 4.5vw, 48px);
   letter-spacing: -.04em;
-  line-height: 1.05;
+  line-height: 1.06;
 }
 
 .catalog:global(.list-index-page) :global(.page-heading) > p:last-child {
-  max-width: 650px;
-  margin-top: 1em;
+  max-width: none;
+  margin: 8px 0 0;
   font-size: 16px;
-  line-height: inherit;
+  line-height: 1.55;
 }
 
-.exploration {
-  margin-top: 64px;
+.catalog p a {
+  color: var(--page-accent);
+  text-decoration: underline;
+  text-decoration-color: #407d70;
+  text-underline-offset: 3px;
 }
 
-.exploration > h2 {
-  margin: 8px 0 16px;
-  font-family: var(--font-display);
-  font-size: clamp(28px, 3vw, 36px);
-  line-height: 1.12;
+.catalog p a:hover {
+  color: var(--page-text);
+  text-decoration-color: var(--page-accent);
 }
 
-.explorationIntro {
-  max-width: 650px;
-  margin: 0 0 24px;
+.catalog :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--page-accent);
+  outline-offset: 3px;
+}
+
+.filters {
+  display: flex;
+  gap: 4px clamp(16px, 2.7vw, 30px);
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--page-border);
+}
+
+.filters button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  border: none;
+  padding: 0;
+  background: transparent;
   color: var(--page-muted);
-  font-size: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.explorationGrid {
+.filters span {
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters button:hover { color: var(--page-text); }
+
+.filters button[aria-pressed="true"] {
+  color: var(--page-accent);
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--page-accent);
+}
+
+.section, .related {
+  margin-top: 22px;
+}
+
+.section {
+  position: relative;
+  --card-gap: 10px;
+}
+
+.section:has(.more) h2 { padding-right: 130px; }
+
+.section h2, .related h2 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -.03em;
+}
+
+.stack {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--card-gap);
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 69px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 24px;
+  padding: 10px 60px 10px 20px;
+  border: 1px solid var(--page-border);
+  border-radius: 14px;
+  background: var(--page-surface);
 }
 
-.explorationGrid :global(.home-mood-card-title) {
+.card:hover, .card:focus-within { border-color: var(--page-accent); }
+
+.covers {
+  grid-area: 1 / 1;
+  position: relative;
+  aspect-ratio: 1 / 1.15;
+}
+
+.cover {
+  position: absolute;
+  width: 70%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  left: 3%;
+  top: 7%;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 40%);
+  transform: rotate(-12deg);
+}
+
+.cover:nth-of-type(2) { left: 27%; top: 5%; transform: rotate(12deg); }
+.cover:nth-of-type(3), .cover:only-of-type { left: 15%; top: 1%; transform: none; }
+.cover:only-of-type { width: 76%; left: 12%; }
+
+.copy { grid-area: 1 / 2; overflow-wrap: anywhere; }
+.copy:first-child { grid-column: 1 / 3; }
+
+.copy h3 {
   margin: 0;
+  font-size: clamp(23px, 2.65vw, 28px);
+  letter-spacing: -.03em;
+  line-height: 1.09;
 }
 
-@media (max-width: 820px) {
-  .explorationGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.mainLink { color: var(--page-text); text-decoration: none; }
+.mainLink:hover { color: var(--page-accent); }
+
+/* Extend the title link across the card, keeping the contextual links above it. */
+.mainLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 14px;
 }
 
-@media (max-width: 600px) {
-  .explorationGrid {
-    grid-template-columns: minmax(0, 1fr);
+.mainLink::before {
+  content: "";
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--page-accent);
+  border-right: 2px solid var(--page-accent);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.copy p {
+  margin: 6px 0 0;
+  color: #abc0be;
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.copy p a { position: relative; z-index: 2; color: #c5e5dd; }
+
+.badge {
+  grid-area: 1 / 3;
+  border: 1px solid #305e51;
+  border-radius: 999px;
+  padding: 4px 11px;
+  background: #11332f;
+  color: #99eed3;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.more summary {
+  position: absolute;
+  top: -5px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--page-accent);
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.more .stack { margin-top: var(--card-gap); }
+
+.more summary::-webkit-details-marker,
+.more[open] summary span:first-child,
+.more:not([open]) summary span:last-child { display: none; }
+
+.related { display: block; }
+
+.related a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--page-border);
+  color: var(--page-accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.related img { border-radius: 0 4px 4px 0; object-fit: cover; }
+.related a::after { content: "→"; margin-left: auto; }
+.related a:hover, .more summary:hover { text-decoration: underline; }
+
+@media (max-width: 700px) {
+  .catalog:global(.list-index-page) { padding: 16px 4.5vw 44px; }
+  .catalog:global(.list-index-page) :global(.page-heading) h1 { font-size: clamp(27px, 8.5vw, 34px); }
+  .catalog:global(.list-index-page) :global(.page-heading) > p:last-child { font-size: 14px; }
+  .catalog :global(.page-heading) p span { display: none; }
+
+  .filters { border: 0; gap: 5px 6px; }
+  .filters button {
+    min-height: 44px;
+    padding: 7px clamp(8px, 2.8vw, 12px);
+    border: 1px solid var(--page-border);
+    border-radius: 999px;
+    background: var(--page-surface);
+    font-size: 12.5px;
+    gap: 4px;
   }
 
-  .catalog:global(.list-index-page) {
-    padding: 34px 20px 80px;
+  .filters span { font-size: 11px; }
+  .filters button[aria-pressed="true"] { border-color: #53bda1; background: #183b35; box-shadow: none; }
+
+  .section, .related { margin-top: 16px; }
+  .section h2, .related h2 { font-size: clamp(22px, 6.4vw, 25px); margin-bottom: 8px; }
+  .section { --card-gap: 8px; }
+  .section:has(.more) h2 { padding-right: 108px; }
+  .more summary { top: -8px; font-size: 13px; }
+
+  .card {
+    grid-template-columns: clamp(49px, 15vw, 59px) minmax(0, 1fr);
+    gap: clamp(12px, 4vw, 16px);
+    min-height: 88px;
+    padding: 9px 11px 9px 13px;
   }
 
-  .catalog:global(.list-index-page) :global(.page-heading) {
-    margin-bottom: 30px;
+  .covers:has(~ .badge) { margin-bottom: 8px; }
+  .badge {
+    position: relative;
+    grid-area: 1 / 1;
+    place-self: end center;
+    font-size: 10px;
+    padding: 2px 6px;
+    line-height: 1.25;
   }
+  .copy:first-child { grid-column: 1 / -1; }
+  .copy:first-child + .badge { display: none; }
+  .copy h3 { font-size: clamp(19px, 5.65vw, 22px); padding-right: 16px; }
+  .copy p { font-size: 13px; margin-top: 4px; line-height: 1.38; }
+  .mainLink::before { top: 50%; right: 15px; width: 7px; height: 7px; }
+  .copy { padding-right: 12px; }
+}
 
-  .catalog:global(.list-index-page) :global(.page-heading) h1 {
-    font-size: clamp(32px, 9vw, 36px);
-  }
+@media (max-width: 380px) {
+  .more summary { top: -9px; min-height: 38px; font-size: 12px; }
+  .section:has(.more) h2 { padding-right: 108px; font-size: clamp(18px, 6vw, 23px); }
+}
 
-  .catalog:global(.list-index-page) :global(.page-heading) > p:last-child {
-    font-size: 15px;
-  }
+@media (scripting: none) {
+  .filters { display: none; }
 }
