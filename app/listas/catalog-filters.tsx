@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import type { ListCategory } from "@/lib/list-catalog";
 import styles from "./catalog.module.css";
 
@@ -12,8 +12,35 @@ type Group = {
   related: ReactNode;
 };
 
+type View = { selected: ListCategory | "all"; expanded: boolean };
+
+// Keep the view on this visit only, alongside Next's own router state.
+function remember(view: View, scrollY?: number) {
+  const { history } = window;
+  history.replaceState({ ...history.state, batreadsLists: { ...view, scrollY } }, "");
+}
+
 export function CatalogFilters({ groups }: { groups: Group[] }) {
-  const [selected, setSelected] = useState<ListCategory | "all">("all");
+  const [view, setView] = useState<View>({ selected: "all", expanded: false });
+  const { selected, expanded } = view;
+
+  useLayoutEffect(() => {
+    const saved = window.history.state?.batreadsLists;
+    if (!saved) return;
+    const group = groups.find(({ id }) => id === saved.selected);
+    if (!group && saved.selected !== "all") return;
+    setView({ selected: group?.id ?? "all", expanded: saved.expanded === true });
+    if (!Number.isFinite(saved.scrollY)) return;
+    // The full list must be mounted before restoring a position below the fold.
+    const frame = requestAnimationFrame(() => window.scrollTo({ top: saved.scrollY, behavior: "instant" }));
+    return () => cancelAnimationFrame(frame);
+  }, [groups]);
+
+  function update(next: View) {
+    setView(next);
+    remember(next);
+  }
+
   const current = groups.find((group) => group.id === selected);
   const total = groups.reduce((count, group) => count + group.cards.length, 0);
   const options = [
@@ -27,13 +54,15 @@ export function CatalogFilters({ groups }: { groups: Group[] }) {
         <div className={styles.filters} role="group" aria-label="Filtrar las listas">
           {options.map(({ id, label, count }) => (
             <button type="button" key={id} aria-pressed={selected === id} aria-controls="list-groups"
-              onClick={() => setSelected(id)}>
+              onClick={() => update({ ...view, selected: id })}>
               {label} <span>{count}</span>
             </button>
           ))}
         </div>
       )}
-      <div id="list-groups">
+      <div id="list-groups" onClickCapture={(event) => {
+        if (event.target instanceof Element && event.target.closest("a[href]")) remember(view, window.scrollY);
+      }}>
         {(current ? [current] : groups).map(({ id, heading, cards }) => {
           const preview = !current && id === "similar" && cards.length > 2;
           return (
@@ -41,7 +70,10 @@ export function CatalogFilters({ groups }: { groups: Group[] }) {
               <h2 id={`lists-${id}`}>{heading}</h2>
               <div className={styles.stack}>{preview ? cards.slice(0, 2) : cards}</div>
               {preview && (
-                <details className={styles.more}>
+                <details className={styles.more} open={expanded} onToggle={(event) => {
+                  const open = event.currentTarget.open;
+                  if (open !== expanded) update({ ...view, expanded: open });
+                }}>
                   <summary>
                     <span>Ver las {cards.length} listas ↓</span>
                     <span>Ver menos ↑</span>
