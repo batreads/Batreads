@@ -81,6 +81,26 @@ la imagen para compartir se genera sin esa portada.
   aparecen en `/listas`. Las colecciones dinámicas utilizan los filtros
   configurados en Notion y solo muestran historias publicadas.
 
+### Tarjetas de listas
+
+En la vista **Tarjetas de listas** de SEO, edita estos campos para cambiar
+el índice `/listas` sin modificar la página de detalle ni sus metadatos.
+
+- **Título card** admite un título corto. Si está vacío se usa el H1 o
+  el título. En «Libros parecidos» se usa el nombre del libro.
+- **Descripción card** admite negrita, cursiva y enlaces. Selecciona el texto
+  en Notion y pulsa Cmd+K o Ctrl+K para enlazar una URL de Batreads. Solo
+  se activan los enlaces a los catálogos y fichas publicadas. Al dejarla
+  vacía, se usa `Resumen / entradilla` y después `Meta description`.
+- **Portadas card** permite elegir hasta tres historias publicadas con
+  portada. Si no hay ninguna válida, se utiliza el libro de referencia
+  o las primeras portadas de la lista. Esta elección solo cambia las imágenes.
+- **Etiqueta card** permite personalizar textos como «Premios» y «Selección».
+  En las tarjetas con recuento siempre se calcula el número de libros a
+  partir de la selección publicada. La etiqueta no lo puede sustituir.
+
+### Enlaces e indexación
+
 Las relaciones de Notion generan enlaces entre historias, autoras, sagas y
 listas. La publicación en Notion y la inclusión en buscadores son cuestiones
 distintas: `robots.txt` permite el rastreo general y anuncia `/sitemap.xml`.

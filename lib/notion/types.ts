@@ -5,6 +5,8 @@ export type NotionRichText = {
   annotations?: { bold?: boolean; italic?: boolean };
 };
 
+export type EditorialText = { text: string; href: string | null; bold: boolean; italic: boolean };
+
 export type NotionProperty = {
   type: string;
   title?: NotionRichText[];
@@ -162,6 +164,10 @@ export type SeoPage = {
   heading: string;
   description: string;
   summary: string;
+  cardTitle: string;
+  cardDescription: EditorialText[];
+  cardLabel: string;
+  cardCoverIds: string[];
   intro: string;
   conclusion: string;
   cta: string;

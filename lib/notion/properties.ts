@@ -1,4 +1,4 @@
-import type { NotionPage, NotionProperty, NotionRichText } from "./types";
+import type { EditorialText, NotionPage, NotionProperty, NotionRichText } from "./types";
 
 export const validSlug = (value: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 
@@ -8,6 +8,15 @@ export function property(page: NotionPage, name: string): NotionProperty | undef
 
 export function joinText(parts: NotionRichText[] | undefined): string {
   return (parts ?? []).map((part) => part.plain_text ?? part.text?.content ?? "").join("").trim();
+}
+
+export function mapRichText(parts: NotionRichText[]): EditorialText[] {
+  return parts.map((part) => ({
+    text: part.plain_text ?? part.text?.content ?? "",
+    href: part.href ?? part.text?.link?.url ?? null,
+    bold: part.annotations?.bold ?? false,
+    italic: part.annotations?.italic ?? false,
+  }));
 }
 
 export function text(page: NotionPage, name: string): string {

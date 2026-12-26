@@ -1,6 +1,6 @@
 import { notionRequest } from "./client";
-import { joinText } from "./properties";
-import type { NotionRichText } from "./types";
+import { joinText, mapRichText } from "./properties";
+import type { EditorialText, NotionRichText } from "./types";
 
 type RawBlock = {
   id: string;
@@ -21,17 +21,6 @@ type BlockList = {
   has_more: boolean;
   next_cursor: string | null;
 };
-
-type EditorialText = { text: string; href: string | null; bold: boolean; italic: boolean };
-
-function mapRichText(parts: NotionRichText[]): EditorialText[] {
-  return parts.map((part) => ({
-    text: part.plain_text ?? part.text?.content ?? "",
-    href: part.href ?? part.text?.link?.url ?? null,
-    bold: part.annotations?.bold ?? false,
-    italic: part.annotations?.italic ?? false,
-  }));
-}
 
 export type EditorialBlock =
   | { id: string; type: "paragraph" | "callout" | "heading_2" | "heading_3" | "bulleted_list_item" | "numbered_list_item"; text: string; richText: EditorialText[] }

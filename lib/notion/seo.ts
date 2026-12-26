@@ -1,4 +1,4 @@
-import { checkbox, number, relationIds, select, text, validSlug } from "./properties";
+import { checkbox, mapRichText, number, relationIds, select, text, validSlug } from "./properties";
 import { queryPages } from "./query";
 import type { Author, NotionPage, Saga, SeoPage, Story } from "./types";
 
@@ -37,6 +37,10 @@ export function mapSeoPage(page: NotionPage): SeoPage {
     heading: text(page, "H1") || title,
     description: text(page, "Meta description") || text(page, "Resumen / entradilla"),
     summary: text(page, "Resumen / entradilla"),
+    cardTitle: text(page, "Título card"),
+    cardDescription: mapRichText(page.properties["Descripción card"]?.rich_text ?? []),
+    cardLabel: text(page, "Etiqueta card"),
+    cardCoverIds: relationIds(page, "Portadas card"),
     intro: text(page, "Introducción"),
     conclusion: text(page, "Conclusión"),
     cta: text(page, "CTA"),

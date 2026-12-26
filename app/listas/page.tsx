@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, createBreadcrumbList } from "../_components/breadcrumbs";
-import { groupLists, relatedLists } from "@/lib/list-catalog";
+import { catalogCovers, groupLists, relatedLists } from "@/lib/list-catalog";
 import { getAuthors, getSagas, getSeoPages, getStories, storiesForSeoPage } from "@/lib/notion";
 import { websiteOpenGraph } from "@/lib/seo-metadata";
 import { siteUrl } from "@/lib/site-url";
@@ -26,6 +26,8 @@ export default async function ListasPage() {
     getSeoPages(), getStories(), getAuthors(), getSagas(),
   ]);
   const published = new Set([
+    "/", "/historias", "/autoras", "/sagas", "/listas",
+    ...seoPages.map(({ path }) => path),
     ...stories.map(({ slug }) => `/historias/${slug}`),
     ...authors.map(({ slug }) => `/autoras/${slug}`),
     ...sagas.map(({ slug }) => `/sagas/${slug}`),
@@ -35,11 +37,9 @@ export default async function ListasPage() {
     ...category,
     items: pages.map((page) => {
       const books = storiesForSeoPage(page, stories, authors, sagas);
-      const reference = category.id === "similar"
-        ? page.mainStoryIds.map((id) => byId.get(id)).find((story) => story?.coverUrl)
-        : undefined;
       return {
-        page, category: category.id, reference, books,
+        page, category: category.id, bookCount: books.length,
+        covers: catalogCovers(page, category.id, books, byId),
         storyIds: [...new Set([...page.mainStoryIds, ...books.map((book) => book.id)])],
       };
     }),

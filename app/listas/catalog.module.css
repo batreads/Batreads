@@ -195,7 +195,9 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
-  white-space: nowrap;
+  max-width: 14ch;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .more summary {
@@ -275,6 +277,7 @@
     position: relative;
     grid-area: 1 / 1;
     place-self: end center;
+    max-width: calc(100% + 16px);
     font-size: 10px;
     padding: 2px 6px;
     line-height: 1.25;
