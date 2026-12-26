@@ -1,11 +1,12 @@
-import { ListCard, ListCardGrid } from "@/app/_components/list-card";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs, createBreadcrumbList } from "../_components/breadcrumbs";
-import { getSeoPages, getStories } from "@/lib/notion";
+import { groupLists, relatedLists } from "@/lib/list-catalog";
+import { getAuthors, getSagas, getSeoPages, getStories, storiesForSeoPage } from "@/lib/notion";
 import { websiteOpenGraph } from "@/lib/seo-metadata";
 import { siteUrl } from "@/lib/site-url";
+import { CatalogCard, RelatedLists } from "./catalog-card";
+import { CatalogFilters } from "./catalog-filters";
 import styles from "./catalog.module.css";
 
 export const revalidate = 21600;
@@ -17,34 +18,41 @@ export const metadata: Metadata = {
   openGraph: websiteOpenGraph("/listas"),
 };
 
-const explorationLinks = [
-  {
-    href: "/historias",
-    title: "Libros de dark romance",
-    image: "/images/explore/libros.webp",
-  },
-  {
-    href: "/autoras",
-    title: "Autoras de dark romance",
-    image: "/images/explore/autoras.webp",
-  },
-  {
-    href: "/sagas",
-    title: "Sagas y orden de lectura",
-    image: "/images/explore/sagas.webp",
-  },
-];
-
-const heading = "Listas de dark romance para encontrar tu próxima lectura";
-const intro = "Descubre qué leer según el tipo de historia que buscas. Explora nuestras selecciones de dark romance y libros parecidos a tus favoritos, con recomendaciones que explican sus tropes, oscuridad, spice y avisos de contenido.";
+const heading = "Listas de dark romance";
+const intro = "Elige por trope, subgénero o libro favorito.";
 
 export default async function ListasPage() {
-  const [seoPages, stories] = await Promise.all([getSeoPages(), getStories()]);
-  const pages = seoPages
-    .filter((page) => page.section === "listas")
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)
-      || a.path.localeCompare(b.path, "es")
-      || a.id.localeCompare(b.id));
+  const [seoPages, stories, authors, sagas] = await Promise.all([
+    getSeoPages(), getStories(), getAuthors(), getSagas(),
+  ]);
+  const published = new Set([
+    ...stories.map(({ slug }) => `/historias/${slug}`),
+    ...authors.map(({ slug }) => `/autoras/${slug}`),
+    ...sagas.map(({ slug }) => `/sagas/${slug}`),
+  ]);
+  const byId = new Map(stories.map((story) => [story.id, story]));
+  const groups = groupLists(seoPages).map(({ pages, ...category }) => ({
+    ...category,
+    items: pages.map((page) => {
+      const books = storiesForSeoPage(page, stories, authors, sagas);
+      const reference = category.id === "similar"
+        ? page.mainStoryIds.map((id) => byId.get(id)).find((story) => story?.coverUrl)
+        : undefined;
+      return {
+        page, category: category.id, reference, books,
+        storyIds: [...new Set([...page.mainStoryIds, ...books.map((book) => book.id)])],
+      };
+    }),
+  }));
+  const items = groups.flatMap((group) => group.items);
+  const sections = groups.map(({ items: entries, ...group }) => ({
+    ...group,
+    cards: entries.map((entry) => (
+      <CatalogCard key={entry.page.id} entry={entry} published={published} />
+    )),
+    related: <RelatedLists entries={relatedLists(entries, items)} />,
+  }));
+  const pages = items.map((item) => item.page);
   const listsUrl = new URL("/listas", siteUrl).toString();
   const breadcrumb = createBreadcrumbList([{ label: "Listas" }], "/listas");
   const jsonLd = {
@@ -56,7 +64,7 @@ export default async function ListasPage() {
         "@id": `${listsUrl}#webpage`,
         url: listsUrl,
         name: heading,
-        description: intro,
+        description: metadata.description,
         inLanguage: "es",
         breadcrumb: { "@id": breadcrumb["@id"] },
         mainEntity: {
@@ -81,31 +89,13 @@ export default async function ListasPage() {
       <Breadcrumbs items={[{ label: "Listas" }]} />
       <header className="page-heading">
         <h1>{heading}</h1>
-        <p>{intro}</p>
+        <p>
+          <span>{intro} </span>Explora <Link href="/historias" prefetch={false}>libros</Link>,{" "}
+          <Link href="/autoras" prefetch={false}>autoras</Link> y{" "}
+          <Link href="/sagas" prefetch={false}>sagas en orden</Link>.
+        </p>
       </header>
-      {pages.length === 0 ? <p>Todavía no hay listas publicadas.</p> : (
-        <ListCardGrid>{pages.map((page) => (
-          <ListCard page={page} stories={stories} headingLevel={2} prefetch={false} key={page.id} />
-        ))}</ListCardGrid>
-      )}
-      <section className={styles.exploration} aria-labelledby="lists-exploration-title">
-        <p className="eyebrow">Sigue explorando</p>
-        <h2 id="lists-exploration-title">Más formas de encontrar tu próxima lectura</h2>
-        <p className={styles.explorationIntro}>¿Prefieres explorar por libro, autora o saga? Continúa por el camino que más te interese.</p>
-        <div className={styles.explorationGrid}>
-          {explorationLinks.map((item) => (
-              <Link className="home-mood-card" href={item.href} key={item.href}>
-                <span className="home-mood-card-media">
-                  <Image src={item.image} alt="" fill sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 820px) calc(50vw - 44px), 304px" />
-                </span>
-                <h3 className="home-mood-card-title">{item.title}</h3>
-                <span className="home-mood-card-arrow" aria-hidden="true">
-                  <Image src="/icons/mood-arrow.svg" alt="" width={20} height={20} />
-                </span>
-              </Link>
-          ))}
-        </div>
-      </section>
+      {sections.length ? <CatalogFilters groups={sections} /> : <p>Todavía no hay listas publicadas.</p>}
     </main>
   );
 }
