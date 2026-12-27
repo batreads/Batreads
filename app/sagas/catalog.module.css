@@ -87,12 +87,15 @@ main.catalog:global(.sagas-catalog-page) :global(.breadcrumbs) { margin-bottom: 
   flex-wrap: wrap;
   gap: 0 14px;
   min-height: 60px;
-  scroll-margin-top: 16px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
 .tools > span { font-weight: 600; color: #d4e5e1; }
+.tools:focus { outline: none; }
+.tools:focus-visible > span { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: 3px; }
+.pageNumber { font-weight: 400; color: var(--muted); }
+.pageNumber::before { content: " ·"; }
 .tools button {
   padding: 0;
   min-height: 40px;
@@ -368,6 +371,11 @@ main.catalog:global(.sagas-catalog-page) :global(.breadcrumbs) { margin-bottom: 
   .lists a img { width: 32px; height: 48px; }
   .lists strong { font-size: 18px; }
   .lists small { font-size: 12px; line-height: 1.35; }
+}
+
+@media (max-width: 420px) {
+  .tools:has(> button) .pageNumber { display: block; }
+  .tools:has(> button) .pageNumber::before { content: none; }
 }
 
 @media (max-width: 374px) {

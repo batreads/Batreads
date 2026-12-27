@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { EditorialImage } from "../_components/editorial-image";
 import {
@@ -116,16 +117,26 @@ function Suggestions({ related, others }: ReturnType<typeof sagaSuggestions>) {
   </>;
 }
 
-function Pagination({ page, count, filters }: { page: number; count: number; filters: SagaFilters }) {
+function Pagination({ page, count, filters, onPage }: {
+  page: number;
+  count: number;
+  filters: SagaFilters;
+  onPage: (next: number, href: string) => void;
+}) {
   if (count < 2) return null;
-  const href = (n: number) => sagaPagePath(n, filters) + "#sagas-resultados";
+  function link(n: number, label: string, text: string | number) {
+    const href = sagaPagePath(n, filters) + "#sagas-resultados";
+    return <Link key={label} href={href} prefetch={false} aria-label={label}
+      aria-current={page === n ? "page" : undefined} onNavigate={(event) => {
+        event.preventDefault();
+        onPage(n, href);
+      }}>{text}</Link>;
+  }
   return (
     <nav className={styles.pages} aria-label="Paginación de sagas">
-      {page > 1 ? <a href={href(page - 1)} aria-label="Página anterior">‹</a> : <span aria-hidden="true">‹</span>}
-      {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
-        <a key={n} href={href(n)} aria-current={page === n ? "page" : undefined} aria-label={"Página " + n}>{n}</a>
-      ))}
-      {page < count ? <a href={href(page + 1)} aria-label="Página siguiente">›</a> : <span aria-hidden="true">›</span>}
+      {page > 1 ? link(page - 1, "Página anterior", "‹") : <span aria-hidden="true">‹</span>}
+      {Array.from({ length: count }, (_, i) => link(i + 1, "Página " + (i + 1), i + 1))}
+      {page < count ? link(page + 1, "Página siguiente", "›") : <span aria-hidden="true">›</span>}
     </nav>
   );
 }
@@ -136,29 +147,80 @@ export function SagaExplorer({ items, lists, initialPage, initialFilters }: {
   initialPage: number;
   initialFilters: SagaFilters;
 }) {
+  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const resultsHeading = useRef<HTMLDivElement>(null);
+  const cancelScroll = useRef<(() => void) | null>(null);
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(initialPage);
 
   // Next can restore a cached route on Back. Read the filters from this visit's URL.
   useLayoutEffect(() => {
     function restore() {
+      cancelScroll.current?.();
       const params = new URLSearchParams(location.search);
       setFilters(sagaFilters(Object.fromEntries(params)));
       setPage(Number(params.get("page")) || 1);
     }
     restore();
+    if (location.hash === "#sagas-resultados") resultsHeading.current?.focus({ preventScroll: true });
     window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
+    return () => {
+      cancelScroll.current?.();
+      window.removeEventListener("popstate", restore);
+    };
   }, []);
 
+  function changePage(next: number, href: string) {
+    const heading = resultsHeading.current;
+    if (!heading) return;
+    cancelScroll.current?.();
+    const targetY = window.scrollY + heading.getBoundingClientRect().top;
+    const navigate = () => {
+      cancelScroll.current?.();
+      if (next !== page) {
+        window.history.pushState(null, "", href);
+        setPage(next);
+        // Refresh the server metadata for the paginated URL without waiting to show its cards.
+        router.refresh();
+      }
+      heading.focus({ preventScroll: true });
+    };
+
+    // Keep the current cards in place during the climb. A shorter last page would
+    // otherwise clamp the scroll position before the animation can start.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.scrollY <= targetY + 1) {
+      heading.scrollIntoView({ behavior: "instant", block: "start" });
+      navigate();
+      return;
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    cancelScroll.current = () => {
+      controller.abort();
+      cancelScroll.current = null;
+    };
+    // Follow the real scroll position, including browsers without scrollend.
+    // Cancel a pending page change if the reader takes over mid-scroll.
+    window.addEventListener("scroll", () => {
+      if (window.scrollY <= targetY + 1) navigate();
+    }, { signal, passive: true });
+    for (const event of ["wheel", "pointerdown", "touchstart", "keydown"]) {
+      window.addEventListener(event, cancelScroll.current, { signal, passive: true });
+    }
+    heading.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function update(next: SagaFilters) {
+    cancelScroll.current?.();
     setFilters(next);
     setPage(1);
     window.history.replaceState(null, "", sagaPagePath(1, next));
   }
 
   const results = filterSagas(items, filters);
+  const pageCount = Math.ceil(results.length / sagasPerPage);
   const visible = results.slice((page - 1) * sagasPerPage, page * sagasPerPage);
   const suggestions = sagaSuggestions(visible.map(({ saga }) => saga), items, lists);
   return (
@@ -187,8 +249,10 @@ export function SagaExplorer({ items, lists, initialPage, initialFilters }: {
           </select>
           <Icon name="down" />
         </label>
-        <div className={styles.tools} id="sagas-resultados">
-          <span role="status">{results.length} {results.length === 1 ? "saga" : "sagas"}</span>
+        <div className={styles.tools} id="sagas-resultados" ref={resultsHeading} tabIndex={-1}>
+          <span role="status">{results.length} {results.length === 1 ? "saga" : "sagas"}
+            {pageCount > 1 && <span className={styles.pageNumber}> Página {page} de {pageCount}</span>}
+          </span>
           {(filters.q || filters.estado || filters.lectura || filters.orden !== "az") && (
             <button type="button" onClick={() => {
               update(sagaFilters({}));
@@ -211,7 +275,7 @@ export function SagaExplorer({ items, lists, initialPage, initialFilters }: {
       </div> : <div className={styles.empty}>
         <h2>No hay coincidencias</h2>Prueba con otro libro o quita algún filtro.
       </div>}
-      <Pagination page={page} count={Math.ceil(results.length / sagasPerPage)} filters={filters} />
+      <Pagination page={page} count={pageCount} filters={filters} onPage={changePage} />
       <Suggestions {...suggestions} />
     </>
   );
