@@ -60,12 +60,12 @@ function SagaBook({ story, number, title, namedCta }: { namedCta: boolean; story
   return (
     <article className="saga-book">
       <div className="saga-book-art">
-        <span className="saga-book-number" aria-hidden="true">{number.toString().padStart(2, "0")}</span>
+        <span className="saga-book-number" aria-hidden="true">{number === 0.5 ? "0,5" : number.toString().padStart(2, "0")}</span>
         {href ? <Link className="saga-book-cover" href={href} aria-label={`Ver ficha de ${story.title}`}>{cover}</Link>
           : <span className="saga-book-cover">{cover}</span>}
       </div>
       <div className="saga-book-copy">
-        <p className="saga-kicker">Libro {number}</p>
+        <p className="saga-kicker">{number === 0.5 ? "Precuela" : `Libro ${number}`}</p>
         <h3>{href ? <Link href={href}>{story.title}</Link> : story.title}</h3>
         {story.hook ? <p className="saga-book-hook">{story.hook}</p> : null}
         {story.subgenres[0] || story.tropes[0] ? (
@@ -114,9 +114,9 @@ export default async function SagaPage({ params }: PageProps) {
     (a.sagaNumber ?? Infinity) - (b.sagaNumber ?? Infinity) || a.title.localeCompare(b.title, "es")
   );
   const darkIndex = sagaDarkIndex(sagaStories);
-  const readingOrderItems = bookSlots.flatMap(({ story, title, position }) => title ? [{
+  const readingOrderItems = bookSlots.flatMap(({ story, title }, index) => title ? [{
     "@type": "ListItem",
-    position,
+    position: index + 1,
     name: title,
     ...(story?.slug ? { url: new URL(`/historias/${story.slug}`, siteUrl).toString() } : {}),
   }] : []);

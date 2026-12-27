@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { storyQueryKeys } from "./lib/catalog-params";
+import { sagaQueryKeys, storyQueryKeys } from "./lib/catalog-params";
 
 // One rule per key: multiple conditions on a single rule would require every filter.
 const catalogs = ["historias", "autoras", "sagas"];
@@ -11,7 +11,8 @@ const nextConfig: NextConfig = {
   rewrites() {
     return {
       beforeFiles: catalogs.flatMap((catalog) => {
-        const keys = catalog === "historias" ? ["page", ...storyQueryKeys] : ["page"];
+        const keys = catalog === "historias" ? ["page", ...storyQueryKeys]
+          : catalog === "sagas" ? ["page", ...sagaQueryKeys] : ["page"];
         return keys.map((key) => ({
           source: `/${catalog}`,
           has: [{ type: "query" as const, key, value: ".*" }],

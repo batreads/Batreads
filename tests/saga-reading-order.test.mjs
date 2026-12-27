@@ -9,6 +9,18 @@ test("reads numbered titles separated by arrows, newlines and HTML breaks", () =
 
 const story = (id, sagaNumber, title = id) => ({ id, sagaNumber, title });
 
+test("places a 0.5 prequel before book 1 without duplicating the last title", () => {
+  const defy = story("prequel", 0.5, "Defy");
+  const first = story("first", 1, "Vicious");
+  for (const bookTitles of [["Defy (0,5)", "Vicious", "Ruckus"], ["Vicious", "Ruckus"]]) {
+    assert.deepEqual(sagaReadingOrder({ bookCount: 2, bookTitles }, [first, defy]), [
+      { position: 0.5, title: "Defy", story: defy },
+      { position: 1, title: "Vicious", story: first },
+      { position: 2, title: "Ruckus", story: null },
+    ]);
+  }
+});
+
 test("preserves gaps and places reviewed books by their explicit saga number", () => {
   const third = story("third", 3, "Título publicado");
   const entries = sagaReadingOrder({ bookCount: 3, bookTitles: ["Uno", "Dos", "Tres"] }, [third]);

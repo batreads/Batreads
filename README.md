@@ -23,6 +23,10 @@ pnpm install
 pnpm dev
 ```
 
+Con Node.js 24 puedes ejecutar las pruebas con `node --run test` y la comprobación
+de tipos con `node --run typecheck`. Las pruebas usan datos de ejemplo y no necesitan
+credenciales de Notion.
+
 La aplicación usa Next.js con App Router en `app/`. Las variables locales se
 guardan en `.env.local`, que está excluido de Git.
 
@@ -80,6 +84,20 @@ la imagen para compartir se genera sin esa portada.
   camino redirige permanentemente a la URL canónica. Las listas publicadas
   aparecen en `/listas`. Las colecciones dinámicas utilizan los filtros
   configurados en Notion y solo muestran historias publicadas.
+
+### Listado de sagas
+
+`/sagas` muestra cinco sagas por página. El buscador incluye títulos originales,
+autoras y libros en orden. Solo hay enlaces a fichas publicadas. Una precuela con
+`N.º en saga = 0,5` aparece antes de la novela 1 y no cambia su numeración.
+El estado y los filtros se obtienen de `Estado saga`, `Orden de lectura` y
+`¿Autoconclusivos?`. Al filtrar o buscar, la URL conserva la selección y la
+vista filtrada se marca como no indexable.
+
+Debajo de la paginación se muestra como máximo una lista por saga visible, sin
+repeticiones. Se prioriza la lista de libros parecidos cuyo libro principal
+pertenece a la saga. Las recomendaciones utilizan los títulos, descripciones
+y portadas de las tarjetas de Listas.
 
 ### Tarjetas de listas
 
