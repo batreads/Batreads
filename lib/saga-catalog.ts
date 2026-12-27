@@ -1,6 +1,6 @@
 import type { CatalogQuery } from "./catalog-params";
 
-export const sagasPerPage = 5;
+export const sagasPerPage = 10;
 export const statuses = ["Completa", "En curso", "Sin confirmar"];
 export const readingTypes = {
   auto: "Autoconclusivos",
@@ -15,6 +15,7 @@ export type CatalogSaga = {
   slug: string;
   name: string;
   original: string;
+  summary: string;
   authors: { name: string; slug: string | null }[];
   covers: string[];
   status: string;
@@ -25,6 +26,16 @@ export type CatalogSaga = {
   listPath?: string;
 };
 export type CatalogList = { path: string; title: string; description: string; cover: string | null };
+
+// Keep a search hit for a later volume, but present both starting points together.
+export function booksForCard(books: CatalogBook[], match?: CatalogBook) {
+  if (!match) return [];
+  if (books[0]?.position === 0.5 && books[1]?.position === 1
+      && (match.position === 0.5 || match.position === 1)) {
+    return books.slice(0, 2);
+  }
+  return [match];
+}
 
 export function sagaFilters(query: CatalogQuery) {
   const { q, estado, lectura, orden } = query;

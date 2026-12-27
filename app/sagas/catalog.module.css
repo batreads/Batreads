@@ -15,7 +15,7 @@ main.catalog:global(.sagas-catalog-page) :global(.breadcrumbs) { margin-bottom: 
 .catalog svg { flex: none; }
 .catalog :is(a, select, button):focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 
-.heading h1 { font-size: clamp(30px, 5.2vw, 48px); letter-spacing: -.042em; }
+.heading h1 { font-size: clamp(30px, 5.2vw, 48px); letter-spacing: -.042em; text-wrap: balance; }
 .heading p { margin: 7px 0 19px; color: var(--muted); font-size: 15px; }
 .heading a, .authors a, .book a {
   color: var(--mint);
@@ -182,7 +182,15 @@ main.catalog:global(.sagas-catalog-page) :global(.breadcrumbs) { margin-bottom: 
   box-shadow: 0 2px 5px #03191554;
 }
 
-.copy { min-width: 0; padding: 16px 0; overflow-wrap: anywhere; }
+.copy { min-width: 0; padding: 14px 0; overflow-wrap: anywhere; }
+.original {
+  display: inline-block;
+  max-width: 100%;
+  margin-left: .35em;
+  color: var(--muted);
+  font: 400 14px/1.3 var(--font-body);
+  letter-spacing: normal;
+}
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -190,7 +198,7 @@ main.catalog:global(.sagas-catalog-page) :global(.breadcrumbs) { margin-bottom: 
   align-items: baseline;
   color: var(--muted);
   font-size: 13px;
-  margin: 6px 0 9px;
+  margin: 6px 0;
 }
 
 .authors, .authors a { color: #d0dfdc; text-decoration-color: #486461; }
@@ -201,7 +209,17 @@ main.catalog:global(.sagas-catalog-page) :global(.breadcrumbs) { margin-bottom: 
 .info [data-state]::before { width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
 .info [data-state="En curso"] { color: #eac593; }
 .info [data-state="Sin confirmar"] { color: var(--muted); }
-.book { font-size: 13px; color: var(--muted); }
+.summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: #d0dfdc;
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+.book { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.book > span { min-width: 0; }
 .book a { font-weight: 550; }
 .book a:hover, .authors a:hover, .heading a:hover { color: #defff2; text-decoration-color: var(--mint); }
 .go {
@@ -284,7 +302,9 @@ main.catalog:global(.sagas-catalog-page) :global(.breadcrumbs) { margin-bottom: 
   .select select { font-size: 12px; padding-inline: 12px 27px; }
   .select svg { right: 9px; }
   .row { grid-template-columns: 115px minmax(0, 1fr); padding-right: 127px; gap: 14px; }
+  .fan { width: 52px; }
   .go { right: 13px; font-size: 12px; padding-inline: 12px; gap: 6px; }
+  .original, .summary { font-size: 13px; }
   .book { font-size: 12.5px; }
   .meta { gap: 4px 9px; font-size: 12.5px; }
   .info { font-size: 12px; }
@@ -305,15 +325,17 @@ main.catalog:global(.sagas-catalog-page) :global(.breadcrumbs) { margin-bottom: 
   .tools { gap: 0 8px; font-size: 12px; min-height: 44px; }
   .row { grid-template-columns: clamp(80px, 21vw, 100px) minmax(0, 1fr); gap: 12px; padding-right: 12px; }
   .art { min-height: 110px; }
-  .fan { width: 44px; transform: translate(3px, -5px); }
+  .fan { width: clamp(37px, 9.7vw, 44px); transform: translate(3px, -5px); }
   .count { left: calc(50% + 3px); font-size: 10px; bottom: calc(50% - 44px); padding: 2px 7px; }
   .copy { padding: 12px 0 10px; }
   .row h2 { font-size: clamp(20px, 5.45vw, 24px); line-height: 1.07; padding-right: 29px; }
+  .original { display: block; margin: 2px 0 0; font-size: 12px; }
+  .summary { font-size: 12.5px; line-height: 1.38; margin-bottom: 6px; -webkit-line-clamp: 2; }
   .meta { display: grid; gap: 5px; margin: 4px 0 6px; font-size: 12px; }
   .authors { padding-right: 22px; }
   .info { font-size: 11.5px; gap: 4px 7px; }
   .info span { gap: 7px; }
-  .book { font-size: 12px; }
+  .book { font-size: 12px; column-gap: 12px; }
   .go { top: 11px; right: 9px; transform: none; width: 27px; height: 27px; background: transparent; border: 0; padding: 0; }
   .go svg { width: 18px; height: 18px; }
   .go span { display: none; }
@@ -332,7 +354,7 @@ main.catalog:global(.sagas-catalog-page) :global(.breadcrumbs) { margin-bottom: 
 
 @media (max-width: 374px) {
   .row { grid-template-columns: 71px minmax(0, 1fr); gap: 9px; padding-right: 9px; }
-  .fan { width: 39px; }
+  .fan { width: 32px; }
   .info, .sort select, .tools button { font-size: 11px; }
   .select select { font-size: 11px; padding-inline: 9px 23px; }
   .tools { gap: 0 7px; }

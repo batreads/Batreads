@@ -94,10 +94,14 @@ export async function sagaCatalog(sagas: Saga[], stories: Story[], authors: Auth
   const extra = await getSagaCovers(missing.map(({ saga }) => saga.id));
   const items: CatalogSaga[] = entries.map(({ saga, books }) => {
     const order = catalogBooks(saga, books);
+    const alias = saga.name.match(/\s+\(([^()]+)\)$/);
+    const name = alias ? saga.name.slice(0, alias.index) : saga.name;
+    const original = saga.originalTitle?.trim() || alias?.[1]?.trim() || "";
     return {
       slug: saga.slug,
-      name: saga.name.replace(/\s+\([^()]*\)$/, ""),
-      original: saga.originalTitle || saga.name,
+      name,
+      original: original.localeCompare(name, "es", { sensitivity: "accent" }) === 0 ? "" : original,
+      summary: (saga.summaryCards ?? "").replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ").trim(),
       authors: catalogAuthors(saga, books, authors),
       count: Math.max(bookCount(saga, books), ...order.map((book) => book.position ?? 0)),
       status: saga.status === "Completa" || saga.status === "En curso" ? saga.status : "Sin confirmar",

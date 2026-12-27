@@ -87,9 +87,13 @@ la imagen para compartir se genera sin esa portada.
 
 ### Listado de sagas
 
-`/sagas` muestra cinco sagas por página. El buscador incluye títulos originales,
-autoras y libros en orden. Solo hay enlaces a fichas publicadas. Una precuela con
-`N.º en saga = 0,5` aparece antes de la novela 1 y no cambia su numeración.
+`/sagas` muestra diez sagas por página. Cada tarjeta usa el texto de
+`Resumen cards` y muestra el `Título original` cuando es distinto del nombre.
+El resumen completo se incluye en el HTML y se limita visualmente a tres líneas
+en escritorio y dos en móvil. El buscador incluye títulos originales, autoras
+y libros en orden. Solo hay enlaces a fichas publicadas. Si hay una precuela
+con `N.º en saga = 0,5`, la tarjeta muestra la precuela y el libro 1 juntos
+sin cambiar la numeración de la saga.
 El estado y los filtros se obtienen de `Estado saga`, `Orden de lectura` y
 `¿Autoconclusivos?`. Al filtrar o buscar, la URL conserva la selección y la
 vista filtrada se marca como no indexable.

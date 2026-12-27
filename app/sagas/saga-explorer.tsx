@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { EditorialImage } from "../_components/editorial-image";
 import {
-  filterSagas, readingTypes, sagaFilters, sagaPagePath, sagasPerPage, sagaSuggestions, sorting, statuses,
+  booksForCard, filterSagas, readingTypes, sagaFilters, sagaPagePath, sagasPerPage, sagaSuggestions, sorting, statuses,
   type CatalogBook, type CatalogList, type CatalogSaga, type SagaFilters,
 } from "@/lib/saga-catalog";
 import styles from "./catalog.module.css";
@@ -38,6 +38,8 @@ function SagaRow({ saga, book }: { saga: CatalogSaga; book?: CatalogBook }) {
   const reading = saga.standalone ? readingTypes.auto
     : Object.hasOwn(readingTypes, saga.order) ? readingTypes[saga.order as keyof typeof readingTypes] : null;
   const href = "/sagas/" + saga.slug;
+  const original = saga.original ? " (" + saga.original + ")" : "";
+  const books = booksForCard(saga.books, book);
   return (
     <article className={styles.row}>
       <div className={styles.art}>
@@ -50,8 +52,9 @@ function SagaRow({ saga, book }: { saga: CatalogSaga; book?: CatalogBook }) {
       </div>
       <div className={styles.copy}>
         <h2><Link className={styles.target} href={href} prefetch={false}
-          aria-label={"Ver saga " + saga.name + " y su orden de lectura"}>
+          aria-label={"Ver saga " + saga.name + original + " y su orden de lectura"}>
           {saga.name}
+          {original && <span className={styles.original}>{original}</span>}
           <span className={styles.go} aria-hidden="true"><span>Ver saga</span><Icon name="arrow" /></span>
         </Link></h2>
         <div className={styles.meta}>
@@ -65,9 +68,12 @@ function SagaRow({ saga, book }: { saga: CatalogSaga; book?: CatalogBook }) {
             {reading && <span>{reading}</span>}
           </span>
         </div>
-        {book && <p className={styles.book}>
-          {bookLabel(saga, book)}
-          {book.slug ? <Link href={"/historias/" + book.slug} prefetch={false}>{book.title}</Link> : book.title}
+        {saga.summary && <p className={styles.summary}>{saga.summary}</p>}
+        {books.length > 0 && <p className={styles.book}>
+          {books.map((item) => <span key={item.position ?? item.slug ?? item.title}>
+            {bookLabel(saga, item)}
+            {item.slug ? <Link href={"/historias/" + item.slug} prefetch={false}>{item.title}</Link> : item.title}
+          </span>)}
         </p>}
       </div>
     </article>

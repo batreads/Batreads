@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { filterSagas, sagaFilters, sagaPagePath, sagaSuggestions } from "../lib/saga-catalog.ts";
+import { booksForCard, filterSagas, sagaFilters, sagaPagePath, sagasPerPage, sagaSuggestions } from "../lib/saga-catalog.ts";
 import { catalogBooks, sagaCatalog } from "../app/sagas/catalog-data.ts";
 
 const saga = {
@@ -53,6 +53,7 @@ test("combines status and reading filters and sorts without changing the catalog
 });
 
 test("serializes page and filters consistently and rejects repeated or unknown values", () => {
+  assert.equal(sagasPerPage, 10);
   assert.equal(sagaPagePath(1), "/sagas");
   assert.equal(sagaPagePath(2), "/sagas?page=2");
   const filters = sagaFilters({ q: "Ana & B", lectura: "auto", estado: "En curso", orden: "many" });
@@ -83,6 +84,41 @@ test("preserves prequels and gaps in the reading order without creating missing 
     { id: "c", title: "Tres", slug: "tres", sagaNumber: 3 },
   ]);
   assert.equal(partial[0].position, 3);
+});
+
+test("links the prequel and first novel together without replacing a later search hit", () => {
+  const books = [
+    { title: "Defy", slug: "defy", position: 0.5 },
+    { title: "Vicious", slug: "vicious", position: 1 },
+    { title: "Ruckus", slug: "ruckus", position: 2 },
+  ];
+  const results = (q) => {
+    const [{ book }] = filterSagas([{ ...saga, books }], sagaFilters({ q }));
+    return booksForCard(books, book).map((b) => b.slug);
+  };
+  for (const q of ["", "Defy", "Vicious"]) assert.deepEqual(results(q), ["defy", "vicious"]);
+  assert.deepEqual(results("Ruckus"), ["ruckus"]);
+  assert.deepEqual(booksForCard(saga.books, saga.books[0]), [saga.books[0]]);
+  assert.deepEqual(booksForCard([books[0], books[2]], books[0]), [books[0]]);
+  assert.deepEqual(booksForCard([], undefined), []);
+  const unlinked = { ...books[1], slug: null };
+  assert.deepEqual(booksForCard([books[0], unlinked], books[0]), [books[0], unlinked]);
+});
+
+test("keeps the full Notion summary and displays a distinct original title only once", async () => {
+  const series = { id: "s", slug: "s", name: "La telaraña del silencio (The Web of Silence)",
+    bookCount: 0, bookTitles: [], storyIds: [], authorIds: [] };
+  const entry = async (data) => (await sagaCatalog([{ ...series, ...data }], [], [], [])).items[0];
+  const summary = "Primera frase.<br /> Segunda frase.\n" + "Tercera frase. ".repeat(20);
+  const item = await entry({ summaryCards: summary, originalTitle: "The Web of Silence Duet" });
+  assert.equal(item.name, "La telaraña del silencio");
+  assert.equal(item.original, "The Web of Silence Duet");
+  assert.equal(item.summary, summary.replace("<br />", "").replace("\n", " ").trim());
+  assert.equal((await entry({ originalTitle: "" })).original, "The Web of Silence");
+  const sameTitle = await entry({ name: "Dark Verse", originalTitle: " Dark verse ", summaryCards: " <br> " });
+  assert.equal(sameTitle.original, "");
+  assert.equal(sameTitle.summary, "");
+  assert.equal((await entry({ name: "Arpías" })).original, "");
 });
 
 test("uses Notion card overrides, prefers a reference book, and excludes private page data", async () => {

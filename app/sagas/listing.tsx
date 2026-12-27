@@ -42,10 +42,10 @@ export async function Listing({ query = {} }: { query?: CatalogQuery }) {
     <main className={"catalog-page sagas-catalog-page " + styles.catalog}>
       <Breadcrumbs items={[{ label: "Sagas" }]} structuredDataPath={sagaPagePath(page)} />
       <header className={styles.heading}>
-        <h1>Sagas de dark romance</h1>
-        <p>Consulta el orden de lectura de cada saga y explora más{" "}
-          <Link href="/historias" prefetch={false}>libros</Link>,{" "}
-          <Link href="/autoras" prefetch={false}>autoras</Link> y{" "}
+        <h1>Sagas de dark romance y su orden de lectura</h1>
+        <p>Descubre por dónde empezar, qué <Link href="/historias" prefetch={false}>libros</Link> son
+          autoconclusivos y qué sagas siguen a la misma pareja. Explora más historias de tus{" "}
+          <Link href="/autoras" prefetch={false}>autoras</Link> favoritas o encuentra tu próxima saga en nuestras{" "}
           <Link href="/listas" prefetch={false}>listas</Link>.
         </p>
       </header>
