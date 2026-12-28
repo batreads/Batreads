@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CookiePreferencesButton } from "./cookie-preferences-button";
-import { NewsletterLink } from "./newsletter-popup";
+import { FollowOptions } from "./newsletter-popup";
 
 const exploreLinks = [
   { label: "Libros", href: "/historias" },
@@ -16,18 +16,11 @@ export function SiteFooter() {
       <div className="site-footer-inner">
         <section className="site-footer-newsletter" aria-labelledby="footer-newsletter-title">
           <div className="site-footer-newsletter-copy">
-            <p className="site-footer-newsletter-eyebrow">Newsletter Batreads</p>
-            <h2 id="footer-newsletter-title">Tu dosis mensual de historias cuestionables.</h2>
-            <p>Nuevos dark romance, hidden gems y recomendaciones seleccionadas en español.</p>
+            <p className="site-footer-newsletter-eyebrow">Elige cómo seguir Batreads</p>
+            <h2 id="footer-newsletter-title">Historias intensas, a tu ritmo.</h2>
+            <p>Elige cómo recibir nuestras recomendaciones.</p>
           </div>
-          <div className="site-footer-newsletter-actions">
-            <NewsletterLink placement="footer" />
-            <p className="site-footer-newsletter-terms">
-              La suscripción se completa en Substack. Consulta sus{" "}
-              <a href="https://substack.com/tos">Términos de uso</a> y su{" "}
-              <a href="https://substack.com/privacy">Política de privacidad</a>.
-            </p>
-          </div>
+          <FollowOptions placement="banner" />
         </section>
         <div className="site-footer-top">
           <div className="site-footer-about">

@@ -3,17 +3,20 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  isNewsletterPage, isNewsletterPaused, newsletterDelay, newsletterPauseUntil, newsletterCampaign, newsletterHref, pauseKey,
+  isNewsletterPage, isNewsletterPaused, newsletterDelay, newsletterPauseUntil, pauseKey,
 } from "@/lib/newsletter";
 import "./newsletter-popup.css";
 
-type Placement = "popup" | "footer";
+type Placement = "popup" | "banner";
 let fallbackUntil = 0;
 
-function track(action: "view" | "dismiss" | "click", placement: Placement, destination?: "read" | "subscribe") {
-  // SiteNotices only initializes GA4 after consent on the production domain.
+type Channel = "newsletter" | "whatsapp";
+
+function track(event: string, placement: Placement, first?: Channel) {
   const analytics = window as Window & { gtag?: (...args: unknown[]) => void };
-  analytics.gtag?.("event", "newsletter_" + action, { placement, ...(destination && { destination, page_path: location.pathname }) });
+  if (!analytics.gtag) return false;
+  analytics.gtag("event", event, { placement, first_channel: first, page_path: location.pathname });
+  return true;
 }
 
 function pause(action: "dismiss" | "click") {
@@ -33,30 +36,80 @@ function paused() {
   }
 }
 
-export function NewsletterLink({ placement, onFollow }: { placement: Placement; onFollow?: () => void }) {
+const channels = {
+  newsletter: {
+    href: "https://batreads.substack.com/",
+    action: "Suscribirme por email", banner: "Newsletter mensual", frequency: "Primer jueves del mes.",
+  },
+  whatsapp: {
+    href: "https://whatsapp.com/channel/0029VbAETnK002TH8fjVYq2i",
+    action: "Seguir en WhatsApp", banner: "Canal de WhatsApp", frequency: "Dos publicaciones semanales.",
+  },
+} as const;
+
+let initialChannel: Channel | undefined;
+export function FollowOptions({ placement, onFollow }: { placement: Placement; onFollow?: () => void }) {
   const path = usePathname();
-  const trial = placement === "footer" && newsletterCampaign(path);
+  const popup = placement === "popup";
+  const container = useRef<HTMLDivElement>(null);
+  const [first, setFirst] = useState<Channel>();
+  useEffect(() => {
+    initialChannel ??= Math.random() < 0.5 ? "newsletter" : "whatsapp";
+    setFirst(initialChannel);
+  }, []);
 
-  function link(action: "read" | "subscribe", label: string, secondary = false) {
-    return (
-      <a className={secondary ? "newsletter-secondary" : "site-footer-newsletter-cta"}
-        href={newsletterHref(path, placement, action)}
-        target="_blank" rel="noopener noreferrer"
-        aria-label={label + " (abre Substack en una pestaña nueva)"}
-        onClick={() => {
-          pause("click");
-          onFollow?.();
-          track("click", placement, action);
-        }}>
-        {label} <span aria-hidden="true">↗</span>
-      </a>
-    );
-  }
+  useEffect(() => {
+    const module = container.current?.parentElement;
+    if (!module || !first) return;
+    let visible = false;
+    let recorded = false;
+    function report() {
+      if (visible && !document.hidden && !recorded) {
+        recorded = track("follow_impression", placement, first);
+      }
+    }
+    const observer = new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].intersectionRatio >= 0.5;
+      report();
+    }, { threshold: 0.5 });
+    observer.observe(module);
+    document.addEventListener("visibilitychange", report);
+    window.addEventListener("batreads:analytics-ready", report);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", report);
+      window.removeEventListener("batreads:analytics-ready", report);
+    };
+  }, [path, first, placement]);
 
-  return <>
-    {trial ? link("read", "Lee la última edición") : null}
-    {link("subscribe", placement === "popup" ? "Quiero recibir recomendaciones" : "Suscríbete a la newsletter", Boolean(trial))}
-  </>;
+  const order: Channel[] = first === "whatsapp" ? ["whatsapp", "newsletter"] : ["newsletter", "whatsapp"];
+  return (
+    <div className="follow-options" ref={container}>
+      {order.map(channel => {
+        const option = channels[channel];
+        return (
+          <div className="follow-option" key={channel}>
+            <a className="site-footer-newsletter-cta" href={option.href} target="_blank" rel="noopener noreferrer"
+              onClick={() => {
+                pause("click");
+                track(channel + "_click", placement, order[0]);
+                onFollow?.();
+              }}>
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                {channel === "newsletter"
+                  ? <><rect x="2" y="4" width="20" height="16" rx="3" /><path d="m3 6 9 7 9-7" /></>
+                  : <><path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5Z" /><path d="M8 10h8m-8 4h5" /></>}
+              </svg>
+              {popup ? option.action : option.banner}
+              {!popup && <span aria-hidden="true">↗</span>}
+            </a>
+            <small>{option.frequency}</small>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export function NewsletterPopup({ cookiesVisible }: { cookiesVisible: boolean }) {
@@ -91,7 +144,6 @@ export function NewsletterPopup({ cookiesVisible }: { cookiesVisible: boolean })
       if (document.querySelector(".not-found-page, .site-header-mobile-menu") || paused()) return;
       shown.current = true;
       setOpenOn(pathname);
-      track("view", "popup");
     }
 
     function startTimer() {
@@ -119,7 +171,7 @@ export function NewsletterPopup({ cookiesVisible }: { cookiesVisible: boolean })
   function dismiss() {
     pause("dismiss");
     setOpenOn(null);
-    track("dismiss", "popup");
+    track("newsletter_dismiss", "popup");
   }
 
   useEffect(() => {
@@ -142,20 +194,12 @@ export function NewsletterPopup({ cookiesVisible }: { cookiesVisible: boolean })
 
   return (
     <aside className="newsletter-popup" aria-labelledby="newsletter-popup-title">
-      <button type="button" className="newsletter-popup-close" aria-label="Cerrar invitación a la newsletter" onClick={dismiss}>×</button>
-      <p className="site-footer-newsletter-eyebrow">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <rect x="2" y="4" width="20" height="16" rx="3" />
-          <path d="m3 6 9 7 9-7" />
-        </svg>
-        La carta de Batreads
-      </p>
-      <h2 id="newsletter-popup-title">¿Qué lees después?</h2>
-      <p className="newsletter-popup-copy">
-        Una carta al mes con dark romance y romantasy en español, joyas poco conocidas y reseñas sin spoilers.
-      </p>
-      <NewsletterLink placement="popup" onFollow={() => setOpenOn(null)} />
-      <p className="newsletter-popup-note">La suscripción se completa en Substack.</p>
+      <button type="button" className="newsletter-popup-close" aria-label="Cerrar invitación" onClick={dismiss}>×</button>
+      <p className="site-footer-newsletter-eyebrow">Elige cómo seguir Batreads</p>
+      <h2 id="newsletter-popup-title">Tu próxima obsesión te espera.</h2>
+      <p className="newsletter-popup-copy">Recibe recomendaciones, novedades y gemas ocultas en el formato que prefieras.</p>
+      <FollowOptions placement="popup" onFollow={() => setOpenOn(null)} />
+      <button type="button" className="newsletter-popup-note" onClick={dismiss}>Ahora no</button>
     </aside>
   );
 }

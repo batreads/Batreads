@@ -74,6 +74,7 @@ function startAnalytics() {
   document.head.appendChild(script);
   stopNavigation = trackNavigation(analyticsWindow.gtag);
   stopAmazonTracking = trackAmazon(analyticsWindow.gtag);
+  window.dispatchEvent(new Event("batreads:analytics-ready"));
 }
 
 function clearAnalyticsCookies() {
