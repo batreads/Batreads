@@ -1,43 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { siteUrl } from "@/lib/site-url";
+
+const message = "He encontrado una web de dark romance y romantasy donde puedes descubrir libros por tropes y consultar el orden de las sagas. 🖤";
+const url = siteUrl.href;
+const channels = [
+  ["WhatsApp", "https://wa.me/?" + new URLSearchParams({ text: message + " " + url })],
+  ["Telegram", "https://t.me/share/url?" + new URLSearchParams({ url, text: message })],
+  ["Pinterest", "https://www.pinterest.com/pin/create/button/?" + new URLSearchParams({
+    url, description: message, media: new URL("/images/batreads-social.png", siteUrl).href,
+  })],
+];
 
 export function SupportSharing() {
-  const [message, setMessage] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [status, setStatus] = useState("");
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(window.location.origin);
-      setMessage("Enlace copiado");
+      await navigator.clipboard.writeText(url);
+      setStatus("Enlace copiado");
     } catch {
-      setMessage("No se pudo copiar el enlace. Puedes copiarlo desde la barra del navegador.");
+      setStatus("Copia este enlace: " + url);
     }
-  }
-
-  async function shareSite() {
-    const data = {
-      title: "Batreads",
-      text: "Mira Batreads: libros y listas de dark romance y romantasy.",
-      url: window.location.origin,
-    };
-
-    if (navigator.share) {
-      try {
-        await navigator.share(data);
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-      }
-    }
-
-    await copyLink();
   }
 
   return (
-    <div className="support-card-share">
-      <button className="support-card-action" type="button" onClick={shareSite}>Compartir Batreads <span aria-hidden="true">↗</span></button>
-      <button className="support-copy-link" type="button" onClick={copyLink}>Copiar enlace</button>
-      <span className="support-share-message" role="status" aria-live="polite">{message}</span>
-    </div>
+    <>
+      <div className="support-actions">
+        <button className="primary" onClick={() => dialog.current?.showModal()}>Compartir ↗</button>
+        <button onClick={copyLink}>Copiar enlace</button>
+        <span role="status">{status}</span>
+      </div>
+      <dialog ref={dialog} aria-labelledby="share-title">
+        <h2 id="share-title">Comparte Batreads</h2>
+        <p>{message}</p>
+        <div className="support-actions">
+          {channels.map(([name, href]) => (
+            <a key={name} href={href} target="_blank" rel="noopener">{name} ↗</a>
+          ))}
+          <button onClick={() => dialog.current?.close()}>Cerrar</button>
+        </div>
+      </dialog>
+    </>
   );
 }

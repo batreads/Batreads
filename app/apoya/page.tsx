@@ -1,80 +1,78 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-// import { KofiWidget } from "./kofi-widget"; // Recuperar junto con la tarjeta de café.
+import { newsletterUrl } from "@/lib/newsletter";
 import { SupportSharing } from "./support-sharing";
+import "./support.css";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "Apoya Batreads | Comparte o colabora",
-  description: "Ayuda a que Batreads siga creciendo: comparte la web con otra lectora o propón una colaboración editorial.",
+  description: "Sigue a Batreads, comparte la web, recomienda un libro o propón una colaboración editorial.",
   alternates: { canonical: "/apoya" },
 };
+
+const email = "hola.batreads@gmail.com";
+const recommendation = new URLSearchParams({
+  subject: "Recomendación de un libro",
+  body: "Título: \r\nAutor o autora: ",
+}).toString().replaceAll("+", "%20");
 
 export default function ApoyaPage() {
   return (
     <main className="support-page">
-      <div className="support-page-inner">
-        <nav className="support-breadcrumbs" aria-label="Ruta de navegación">
-          <Link href="/">Inicio</Link><span aria-hidden="true">›</span><span aria-current="page">Apoya Batreads</span>
-        </nav>
+      <header>
+        <small>✦ &nbsp; DE LECTORA A LECTORA &nbsp; ✦</small>
+        <h1>Apoya <em>Batreads</em></h1>
+        <p>Batreads nació de la obsesión por encontrar libros que nos quiten el sueño. Si aquí descubriste uno de esos, ayúdame a que llegue a más lectoras.</p>
+      </header>
 
-        <header className="support-heading">
-          <p className="eyebrow">Dos formas de apoyar</p>
-          <h1>Apoya <em>Batreads</em></h1>
-          <p>Una recomendación a una amiga o una colaboración editorial. Ambas ayudan a que Batreads pueda seguir sumando historias y listas de lectura.</p>
-        </header>
-
-        <section className="support-options" aria-label="Formas de apoyar Batreads">
-          <div className="support-cards">
-            <article className="support-card support-card-featured">
-              <div className="support-card-image">
-                <Image src="/icons/apoya-compartir.svg" width={96} height={96} alt="Bocadillo de conversación con un corazón" unoptimized />
-              </div>
-              <span className="support-card-tag">La forma más fácil</span>
-              <div className="support-card-body">
-                <h3>Compártelo</h3>
-                <p>¿Conoces a alguien que siempre esté buscando su próximo dark romance? Compartir Batreads es una de las mejores formas de ayudar.</p>
-                <SupportSharing />
-              </div>
-            </article>
-
-            {/* Tarjeta de Ko-fi reservada para cuando el panel de aportaciones esté listo.
-            <article className="support-card support-card-kofi">
-              <div className="support-card-image">
-                <Image src="/icons/apoya-cafe.svg" width={96} height={96} alt="Taza de café humeante" unoptimized />
-              </div>
-              <div className="support-card-body">
-                <h3>Cómprame un café</h3>
-                <p>Si Batreads te ha ayudado a encontrar tu próxima obsesión lectora, puedes apoyar el proyecto con un pequeño café.</p>
-                <KofiWidget />
-              </div>
-            </article>
-            */}
-
-            <article className="support-card">
-              <div className="support-card-image">
-                <Image src="/icons/apoya-editoriales.svg" width={96} height={96} alt="Sobre para escribir a Batreads" unoptimized />
-              </div>
-              <div className="support-card-body">
-                <h3>¿Eres una editorial?</h3>
-                <p>Si tienes un libro que encaja con Batreads, quieres presentar una novedad o explorar una colaboración, podemos hablar.</p>
-                <a className="support-card-action" href="mailto:hola.batreads@gmail.com?subject=Colaboraci%C3%B3n%20con%20Batreads">Escribe un email a: hola.batreads@gmail.com <span aria-hidden="true">↗</span></a>
-              </div>
-            </article>
+      <section aria-label="Formas de apoyar Batreads">
+        <article>
+          <Image src="/icons/apoya-comunidad.svg" alt="" width={45} height={45} />
+          <small>✦ Comunidad</small>
+          <h2>Sigue a Batreads</h2>
+          <p>Recibe recomendaciones por WhatsApp o un email al mes.</p>
+          <div className="support-actions">
+            <a className="primary" href="https://www.whatsapp.com/channel/0029VbAETnK002TH8fjVYq2i" target="_blank" rel="noopener">Canal de WhatsApp ↗</a>
+            <a href={newsletterUrl} target="_blank" rel="noopener">Email mensual ↗</a>
+            <a href="https://www.pinterest.com/batreads/" target="_blank" rel="noopener">Pinterest ↗</a>
           </div>
-
-        </section>
-
-        <aside className="support-thanks">
-          <span className="support-thanks-heart" aria-hidden="true">♥</span>
-          <div>
-            <h2>Y si solo vienes a buscar libros, también está bien.</h2>
-            <p>Explorar las listas, descubrir historias y volver cuando buscas qué leer después ya hace que Batreads tenga sentido.</p>
+        </article>
+        <article>
+          <Image src="/icons/apoya-compartir-avion.svg" alt="" width={45} height={45} />
+          <small>✦ Recomiéndanos</small>
+          <h2>Comparte Batreads</h2>
+          <p>Pásale Batreads a tu compañera de lecturas.</p>
+          <SupportSharing />
+        </article>
+        <article>
+          <Image src="/icons/apoya-recomendar.svg" alt="" width={45} height={45} />
+          <small>✦ Participa</small>
+          <h2>Recomienda un libro</h2>
+          <p>Mándame el título y el autor a <a href={`mailto:${email}`}>{email}</a>.</p>
+          <div className="support-actions">
+            <a href={`mailto:${email}?${recommendation}`}>Recomendar por email ↗</a>
           </div>
-          <Link className="support-thanks-action" href="/historias">Explorar libros <span aria-hidden="true">→</span></Link>
-        </aside>
+        </article>
+      </section>
+
+      <aside>
+        <Image src="/icons/apoya-editoriales.svg" width={58} height={58} alt="" />
+        <div>
+          <h2>¿Eres autora o editorial?</h2>
+          <p>Me encantará conocer tus novedades y propuestas para Batreads.</p>
+          <a href={`mailto:${email}`}>{email}</a>
+        </div>
+        <a className="support-contact" href={`mailto:${email}?subject=Colaboraci%C3%B3n%20con%20Batreads`}>Proponer una colaboración ↗</a>
+      </aside>
+
+      <div className="support-thanks">
+        <Image src="/icons/apoya-murcielago.svg" width={62} height={44} alt="" />
+        <h2>Gracias por estar aquí.</h2>
+        <p>Y si solo has venido a buscar tu próxima lectura, también me alegra verte.</p>
+        <Link href="/historias">Descubrir libros →</Link>
       </div>
     </main>
   );
