@@ -12,6 +12,7 @@ import { storyRecommendations } from "@/lib/story-recommendations";
 import { getAuthors, getSagas, getSeoPages, getStories, getStoryBySlug, storiesForSeoPage, type Story } from "@/lib/notion";
 import { EditorialImage } from "../../_components/editorial-image";
 // import { BookSharing } from "../../_components/book-sharing";
+import { storyJsonLd, storySocialImage } from "@/lib/story-seo";
 import { websiteOpenGraph } from "@/lib/seo-metadata";
 import { storySeriesContext } from "@/lib/story-series-context";
 
@@ -37,11 +38,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = story.metaDescription || story.hook || story.synopsis || `Descubre ${story.title} en Batreads y encuentra tu próxima lectura.`;
   const url = `/historias/${story.slug}`;
 
+  const images = [storySocialImage(story)];
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { ...websiteOpenGraph(url), type: "article" },
+    openGraph: { ...websiteOpenGraph(url), type: "article", images },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
@@ -129,6 +132,7 @@ export default async function HistoriaPage({
 
   return (
     <main className={`story-page${story.coverUrl ? "" : " story-page-no-cover"}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: storyJsonLd(story) }} />
       <Breadcrumbs items={[{ label: "Libros", href: "/historias" }, { label: story.title }]} structuredDataPath={`/historias/${story.slug}`} />
       <div className="story-detail-layout">
       <aside className="story-sidebar" aria-label="Portada y opciones de lectura">
