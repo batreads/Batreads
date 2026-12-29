@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { newsletterUrl } from "@/lib/newsletter";
+import { newsletterHomeUrl } from "@/lib/newsletter";
 import { SupportSharing } from "./support-sharing";
 import "./support.css";
 
@@ -36,7 +36,7 @@ export default function ApoyaPage() {
           <p>Recibe recomendaciones por WhatsApp o un email al mes.</p>
           <div className="support-actions">
             <a className="primary" href="https://www.whatsapp.com/channel/0029VbAETnK002TH8fjVYq2i" target="_blank" rel="noopener">Canal de WhatsApp ↗</a>
-            <a href={newsletterUrl} target="_blank" rel="noopener">Email mensual ↗</a>
+            <a href={newsletterHomeUrl} target="_blank" rel="noopener">Email mensual ↗</a>
             <a href="https://www.pinterest.com/batreads/" target="_blank" rel="noopener">Pinterest ↗</a>
           </div>
         </article>

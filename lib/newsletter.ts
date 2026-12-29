@@ -1,3 +1,4 @@
+export const newsletterHomeUrl = "https://batreads.substack.com/";
 export const newsletterUrl = "https://batreads.substack.com/subscribe";
 export const pauseKey = "batreads_newsletter_until";
 
