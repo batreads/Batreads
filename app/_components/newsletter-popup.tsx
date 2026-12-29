@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  isNewsletterPage, isNewsletterPaused, newsletterDelay, newsletterPauseUntil, pauseKey,
+  isNewsletterPage, isNewsletterPaused, newsletterDelay, newsletterHomeUrl, newsletterPauseUntil, pauseKey,
 } from "@/lib/newsletter";
 import "./newsletter-popup.css";
 
@@ -38,8 +38,8 @@ function paused() {
 
 const channels = {
   newsletter: {
-    href: "https://batreads.substack.com/",
-    action: "Suscribirme por email", banner: "Newsletter mensual", frequency: "Primer jueves del mes.",
+    href: newsletterHomeUrl,
+    action: "Descubrir la newsletter", banner: "Newsletter mensual", frequency: "Primer jueves del mes.",
   },
   whatsapp: {
     href: "https://whatsapp.com/channel/0029VbAETnK002TH8fjVYq2i",
