@@ -5,8 +5,8 @@ export function isNewsletterPage(pathname: string) {
   return pathname === "/" || /^\/(historias|sagas|autoras|listas)(\/|$)/.test(pathname);
 }
 
-export function newsletterDelay(returning: boolean) {
-  return returning ? 15_000 : 30_000;
+export function newsletterDelay(returning: boolean, quarterScrolled: boolean) {
+  return returning ? 10_000 : quarterScrolled ? 15_000 : 25_000;
 }
 
 export function newsletterPauseUntil(action: "dismiss" | "click", now: number) {

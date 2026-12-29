@@ -14,8 +14,10 @@ test("offers the newsletter only on the homepage and editorial routes", () => {
 });
 
 test("shortens the wait on subsequent pages", () => {
-  assert.equal(newsletterDelay(false), 30_000);
-  assert.equal(newsletterDelay(true), 15_000);
+  assert.equal(newsletterDelay(false, false), 25_000);
+  assert.equal(newsletterDelay(false, true), 15_000);
+  assert.equal(newsletterDelay(true, false), 10_000);
+  assert.equal(newsletterDelay(true, true), 10_000);
 });
 
 test("pauses on dismissal or a visit to Substack and clears expired preferences", () => {

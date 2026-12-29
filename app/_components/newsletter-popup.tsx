@@ -112,57 +112,101 @@ export function FollowOptions({ placement, onFollow }: { placement: Placement; o
   );
 }
 
+const sessionKey = "batreads_follow_session";
+let fallbackSession: string | null = null;
+
+function readSession() {
+  try {
+    return sessionStorage.getItem(sessionKey) ?? fallbackSession;
+  } catch {
+    return fallbackSession;
+  }
+}
+
+function saveSession(value: string) {
+  fallbackSession = value;
+  try {
+    sessionStorage.setItem(sessionKey, value);
+  } catch {
+    // Keep the in-memory state when storage is disabled.
+  }
+}
+
 export function NewsletterPopup({ cookiesVisible }: { cookiesVisible: boolean }) {
   const pathname = usePathname();
-  const visit = useRef({ path: "", returning: false });
-  const shown = useRef(false);
   const [openOn, setOpenOn] = useState<string | null>(null);
   const visible = openOn === pathname && !cookiesVisible;
 
   useEffect(() => {
     setOpenOn(null);
-    if (!isNewsletterPage(pathname) || shown.current || paused()) return;
-    if (visit.current.path !== pathname) {
-      visit.current = { path: pathname, returning: Boolean(visit.current.path) };
-    }
+    if (!isNewsletterPage(pathname) || paused() || document.querySelector(".not-found-page")) return;
+    // Keep the first path across reloads until a different eligible page is visited.
+    const session = readSession();
+    if (session === "shown") return;
+    const returning = session !== null && session !== pathname;
+    saveSession(returning ? "returning" : pathname);
     if (cookiesVisible) return;
 
-    const { returning } = visit.current;
-    const footer = document.querySelector(".site-footer");
-    let timer: number;
-    let elapsed = false;
+    let shown = false;
+    let accumulated = 0;
+    let started = document.hidden ? null : performance.now();
+    let timer: number | undefined;
+    let menuObserver: MutationObserver | undefined;
 
     function check() {
-      if (!elapsed || document.hidden) return;
+      if (started === null || document.hidden) return;
+      const elapsed = accumulated + performance.now() - started;
+      if (elapsed < newsletterDelay(returning, true)) return;
+      if (!shown && elapsed < newsletterDelay(returning, false)) {
+        const distance = document.documentElement.scrollHeight - window.innerHeight;
+        if (distance <= 0 || window.scrollY < distance / 4) return;
+      }
+
+      const footer = document.querySelector(".site-footer");
       if (window.innerHeight < 450 || (footer && footer.getBoundingClientRect().top <= window.innerHeight)) {
         setOpenOn(null);
         return;
       }
-      if (shown.current) return;
-      const distance = document.documentElement.scrollHeight - window.innerHeight;
-      if (!returning && window.scrollY < distance / 2) return;
-      if (document.querySelector(".not-found-page, .site-header-mobile-menu") || paused()) return;
-      shown.current = true;
+      if (shown || document.querySelector(".not-found-page") || paused()) return;
+      const menu = document.querySelector(".site-header-mobile-menu");
+      if (menu?.parentElement) {
+        menuObserver ??= new MutationObserver(check);
+        menuObserver.observe(menu.parentElement, { childList: true });
+        return;
+      }
+      menuObserver?.disconnect();
+      window.clearTimeout(timer);
+      shown = true;
+      saveSession("shown");
       setOpenOn(pathname);
     }
 
-    function startTimer() {
-      window.clearTimeout(timer);
-      if (document.hidden) return;
-      if (elapsed) return check();
-      timer = window.setTimeout(() => {
-        elapsed = true;
-        check();
-      }, newsletterDelay(returning));
+    function schedule() {
+      if (started === null || shown) return;
+      const elapsed = accumulated + performance.now() - started;
+      const early = newsletterDelay(returning, true);
+      const next = elapsed < early ? early : newsletterDelay(returning, false);
+      if (elapsed < next) timer = window.setTimeout(schedule, Math.ceil(next - elapsed));
+      check();
     }
 
-    startTimer();
-    document.addEventListener("visibilitychange", startTimer);
+    function onVisibilityChange() {
+      window.clearTimeout(timer);
+      const now = performance.now();
+      if (started !== null) accumulated += now - started;
+      started = document.hidden ? null : now;
+      if (shown) check();
+      else schedule();
+    }
+
+    schedule();
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("scroll", check, { passive: true });
     window.addEventListener("resize", check);
     return () => {
       window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", startTimer);
+      menuObserver?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("scroll", check);
       window.removeEventListener("resize", check);
     };
