@@ -70,25 +70,37 @@
 
 .support-page article img {
   display: block;
-  margin: -4px 0 4px -2px;
+  margin: -4px 0 10px -2px;
   filter: drop-shadow(0 2px 6px #63e6be24);
 }
 
 .support-page article small {
   position: absolute;
-  top: 22px;
+  top: 31px;
   right: 16px;
-  font-size: 9px;
-  letter-spacing: 1.6px;
+  font-size: 10px;
+  letter-spacing: 1.3px;
 }
 
 .support-page article h2 {
-  font-size: clamp(21px, 2.55vw, 25px);
+  font-size: clamp(22px, 2.8vw, 27px);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.support-page :is(article, aside) p {
+  margin: 9px 0 18px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #b1c8c4;
+  text-wrap: pretty;
 }
 
 .support-page article p a {
   font-size: 14px;
-  white-space: nowrap;
+  display: inline-block;
+  overflow-wrap: anywhere;
 }
 
 .support-actions {
@@ -163,13 +175,25 @@
 }
 
 @media (min-width: 751px) {
-  .support-page article p {
-    min-height: 4.65em;
-    margin-bottom: 8px;
+  .support-page article {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .support-page article > .support-actions {
+    width: 100%;
   }
 }
 
 @media (max-width: 750px) {
+  .support-page article h2 {
+    font-size: 26px;
+  }
+
   .support-page section {
     grid-template-columns: 1fr;
   }
