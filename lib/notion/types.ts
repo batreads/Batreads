@@ -34,6 +34,7 @@ export type NotionPage = {
 };
 
 export type Story = {
+  ogImageUrl?: string | null;
   id: string;
   slug: string;
   notionSlug: string;
@@ -146,6 +147,7 @@ export type Saga = {
 };
 
 export type SeoPage = {
+  ogImageUrl?: string | null;
   id: string;
   slug: string;
   path: string;

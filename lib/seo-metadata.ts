@@ -7,6 +7,12 @@ export const socialImage = {
   alt: "Batreads · Dark romance en español",
 };
 
+export function sharingImage(raw: string | null | undefined, alt: string) {
+  const parsed = raw ? URL.parse(raw) : null;
+  if (parsed?.protocol !== "https:" || parsed.username || parsed.password) return null;
+  return { ...socialImage, url: parsed.href, alt };
+}
+
 export function websiteOpenGraph(url?: string) {
   return { url, siteName: "Batreads", type: "website" as const, locale: "es_ES", images: [socialImage] };
 }

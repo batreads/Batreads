@@ -27,3 +27,13 @@ test("Sin portada, la imagen genérica solo se usa para redes", () => {
   assert.equal(page.mainEntity.image, undefined);
   assert.equal(storySocialImage(book), socialImage);
 });
+
+test("Imagen OG solo sustituye la vista social, sin alterar la portada del libro", () => {
+  const ogImageUrl = "https://www.batreads.com/images/og/test.jpg";
+  const book = { ...story, ogImageUrl };
+  assert.deepEqual(storySocialImage(book), { url: ogImageUrl, width: 1200, height: 630, alt: story.title });
+  assert.equal(storyJsonLd(book), storyJsonLd(story));
+  for (const invalid of ["", null, "http://example.org/a.jpg", "https://", "data:text/plain,x"]) {
+    assert.deepEqual(storySocialImage({ ...story, ogImageUrl: invalid }), storySocialImage(story));
+  }
+});

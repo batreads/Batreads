@@ -59,6 +59,7 @@ export function mapNotionPageToStory(page: NotionPage): Story {
 
   return {
     id: page.id,
+    ogImageUrl: url(page, "Imagen OG"),
     slug: webSlugByNotionSlug[notionSlug] ?? notionSlug,
     notionSlug,
     title,

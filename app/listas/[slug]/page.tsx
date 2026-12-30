@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SeoContent } from "../../_components/seo-content";
 import { getAuthors, getSagas, getSeoPageBySlug, getSeoPages, getStories } from "@/lib/notion";
-import { brandedTitle, seoPageDescription } from "@/lib/seo-metadata";
+import { brandedTitle, seoPageDescription, sharingImage, socialImage, websiteOpenGraph } from "@/lib/seo-metadata";
 
 export const revalidate = 21600;
 
@@ -14,9 +14,16 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const page = await getSeoPageBySlug((await params).slug);
-  return page && page.section === "listas"
-    ? { title: brandedTitle(page.title), description: seoPageDescription(page), alternates: { canonical: page.path } }
-    : { title: "Lista no encontrada · Batreads" };
+  if (!page || page.section !== "listas") return { title: "Lista no encontrada · Batreads" };
+  const title = brandedTitle(page.title);
+  const description = seoPageDescription(page);
+  const images = [sharingImage(page.ogImageUrl, page.heading || page.title) ?? socialImage];
+  return {
+    title, description,
+    alternates: { canonical: page.path },
+    openGraph: { ...websiteOpenGraph(page.path), title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
 }
 
 export default async function ListaPage({
