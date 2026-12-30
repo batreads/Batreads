@@ -1,4 +1,4 @@
-import { checkbox, mapRichText, number, relationIds, select, text, validSlug } from "./properties";
+import { checkbox, mapRichText, number, relationIds, select, text, url, validSlug } from "./properties";
 import { queryPages } from "./query";
 import type { Author, NotionPage, Saga, SeoPage, Story } from "./types";
 
@@ -21,6 +21,7 @@ export function mapSeoPage(page: NotionPage): SeoPage {
   return {
     id: page.id,
     slug,
+    ogImageUrl: url(page, "Imagen OG"),
     path,
     legacyPath: rawOrDefaultPath !== path ? rawOrDefaultPath : null,
     hasExplicitPath,
