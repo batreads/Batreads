@@ -45,6 +45,8 @@ export async function notionRequest<T>(
   const requestOptions = {
     method: options.method ?? "GET",
     headers: {
+      // Keep cached story responses from before the Imagen OG schema change separate.
+      ...(path === `/data_sources/${process.env.NOTION_HISTORIAS_DATA_SOURCE_ID}/query` ? { "X-Batreads-Story-Schema": "2" } : {}),
       // Next keys the data cache by headers, but not by next.revalidate.
       ...(revalidate === editorialInterval ? {} : { "X-Batreads-Cache": String(revalidate) }),
       Authorization: `Bearer ${token}`,
